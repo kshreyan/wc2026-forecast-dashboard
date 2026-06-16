@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>World Cup 2026 Match Forecasts | Predictive Modeling Dashboard</title>
+  <meta name="description" content="A visually engaging World Cup 2026 predictive modeling dashboard showing predicted exact scores, results, probabilities, confidence, and upset risk for each match." />
+  <meta property="og:title" content="World Cup 2026 Predictive Modeling Dashboard" />
+  <meta property="og:description" content="Predicted exact score, result probabilities, confidence, and upset risk for each World Cup 2026 match." />
+  <meta property="og:type" content="website" />
+  <link rel="stylesheet" href="assets/styles.css" />
+</head>
+<body>
+  <div class="site-shell">
+    <header class="hero">
+      <nav class="nav">
+        <div class="brand">
+          <span class="brand-mark">⚽</span>
+          <span>WC26 Forecast Lab</span>
+        </div>
+        <div class="nav-links">
+          <a href="#matches">Predictions</a>
+          <a href="#methodology">Methodology</a>
+          <a href="#data">Data Notes</a>
+        </div>
+      </nav>
+
+      <section class="hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow">Data Mining • Predictive Modeling • Monte Carlo Forecasting</p>
+          <h1>FIFA World Cup 2026 Match Forecast Dashboard</h1>
+          <p class="hero-subtitle">
+            A professional static dashboard showing predicted exact scorelines, match-result probabilities,
+            model confidence, and upset-risk indicators for each available World Cup 2026 fixture.
+          </p>
+          <div class="hero-actions">
+            <a class="primary-btn" href="#matches">Explore predictions</a>
+            <a class="secondary-btn" href="data/wc2026_predictions_v2_state_of_art.csv" download>Download CSV</a>
+          </div>
+        </div>
+        <div class="hero-card">
+          <p class="card-label">Featured prediction</p>
+          <div id="featuredMatch" class="featured-match"></div>
+        </div>
+      </section>
+    </header>
+
+    <main>
+      <section class="kpi-section" aria-label="Forecast summary">
+        <div class="kpi-card">
+          <span id="totalMatches" class="kpi-value">—</span>
+          <span class="kpi-label">matches in file</span>
+        </div>
+        <div class="kpi-card">
+          <span id="predictedMatches" class="kpi-value">—</span>
+          <span class="kpi-label">matches with score forecasts</span>
+        </div>
+        <div class="kpi-card">
+          <span id="marketMatches" class="kpi-value">—</span>
+          <span class="kpi-label">market-enhanced forecasts</span>
+        </div>
+        <div class="kpi-card">
+          <span id="modelVersion" class="kpi-value small">—</span>
+          <span class="kpi-label">model version</span>
+        </div>
+      </section>
+
+      <section class="visual-section">
+        <div class="visual-card">
+          <div class="section-heading">
+            <p class="eyebrow">Probability landscape</p>
+            <h2>Most confident scheduled forecasts</h2>
+          </div>
+          <div id="confidenceChart" class="bar-chart"></div>
+        </div>
+        <div class="visual-card">
+          <div class="section-heading">
+            <p class="eyebrow">Risk signal</p>
+            <h2>Highest upset-risk matches</h2>
+          </div>
+          <div id="upsetChart" class="bar-chart"></div>
+        </div>
+      </section>
+
+      <section id="matches" class="match-section">
+        <div class="section-heading">
+          <p class="eyebrow">Match-by-match predictions</p>
+          <h2>Predicted score and result for each fixture</h2>
+          <p>
+            Use the filters to explore by team, group, match status, or confidence level.
+            Completed matches show actual scores; scheduled matches show predictive-model outputs.
+          </p>
+        </div>
+
+        <div class="filter-panel">
+          <input id="searchInput" type="search" placeholder="Search team, group, or match..." />
+          <select id="groupFilter">
+            <option value="">All groups</option>
+          </select>
+          <select id="statusFilter">
+            <option value="">All statuses</option>
+            <option value="scheduled">Scheduled</option>
+            <option value="completed">Completed</option>
+          </select>
+          <select id="confidenceFilter">
+            <option value="">All confidence levels</option>
+            <option value="high">High confidence</option>
+            <option value="medium">Medium confidence</option>
+            <option value="low">Low confidence</option>
+          </select>
+        </div>
+
+        <div class="match-toolbar">
+          <span id="matchCount">—</span>
+          <button id="resetFilters" class="ghost-btn">Reset filters</button>
+        </div>
+
+        <div id="matchGrid" class="match-grid"></div>
+      </section>
+
+      <section id="methodology" class="methodology-section">
+        <div class="section-heading">
+          <p class="eyebrow">Academic procedure</p>
+          <h2>How the prediction pipeline works</h2>
+        </div>
+        <div class="method-grid">
+          <article>
+            <span class="step">01</span>
+            <h3>Data mining and cleaning</h3>
+            <p>
+              Match fixtures, team names, stages, groups, completed results, and generated forecast fields
+              are standardized into one clean analytical table suitable for downstream modeling and visualization.
+            </p>
+          </article>
+          <article>
+            <span class="step">02</span>
+            <h3>Feature-driven forecasting</h3>
+            <p>
+              The modeling file stores pre-match expected goals, result probabilities, confidence labels,
+              uncertainty bands, upset risk, and data-quality indicators for each scheduled fixture.
+            </p>
+          </article>
+          <article>
+            <span class="step">03</span>
+            <h3>Probabilistic interpretation</h3>
+            <p>
+              Instead of making certainty claims, the dashboard displays the predicted exact scoreline
+              alongside win/draw/loss probabilities and top scoreline alternatives where available.
+            </p>
+          </article>
+          <article>
+            <span class="step">04</span>
+            <h3>Public communication</h3>
+            <p>
+              The final product converts model outputs into an interactive web experience that is readable
+              for recruiters, classmates, football fans, and data-science reviewers.
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <section id="data" class="data-section">
+        <div class="notice-card">
+          <h2>Important forecast note</h2>
+          <p>
+            Football prediction is uncertain by nature. This dashboard reports the most likely scoreline and
+            probability distribution from the uploaded model output. It is a data-science portfolio project,
+            not betting advice.
+          </p>
+          <p id="generatedAt" class="generated-at"></p>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <p>Built for a World Cup 2026 data mining and predictive modeling project.</p>
+    </footer>
+  </div>
+
+  <script src="assets/app.js"></script>
+</body>
+</html>

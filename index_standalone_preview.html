@@ -1,0 +1,6272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>World Cup 2026 Match Forecasts | Predictive Modeling Dashboard</title>
+  <meta name="description" content="A visually engaging World Cup 2026 predictive modeling dashboard showing predicted exact scores, results, probabilities, confidence, and upset risk for each match." />
+  <meta property="og:title" content="World Cup 2026 Predictive Modeling Dashboard" />
+  <meta property="og:description" content="Predicted exact score, result probabilities, confidence, and upset risk for each World Cup 2026 match." />
+  <meta property="og:type" content="website" />
+  <style>
+
+:root {
+  --bg: #07111f;
+  --bg-2: #0d1d33;
+  --panel: rgba(255, 255, 255, 0.08);
+  --panel-strong: rgba(255, 255, 255, 0.13);
+  --line: rgba(255, 255, 255, 0.16);
+  --text: #eef5ff;
+  --muted: #a9b8ce;
+  --accent: #53e6b1;
+  --accent-2: #6ba7ff;
+  --accent-3: #ffcf5a;
+  --danger: #ff7a93;
+  --shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+  --radius: 24px;
+}
+
+* { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  margin: 0;
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color: var(--text);
+  background:
+    radial-gradient(circle at 15% 10%, rgba(83,230,177,0.24), transparent 28%),
+    radial-gradient(circle at 85% 0%, rgba(107,167,255,0.24), transparent 30%),
+    linear-gradient(145deg, var(--bg), #050a13 72%);
+  min-height: 100vh;
+}
+
+a { color: inherit; text-decoration: none; }
+
+.site-shell { width: min(1180px, calc(100% - 32px)); margin: 0 auto; }
+
+.hero { padding: 28px 0 44px; }
+
+.nav {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 14px 0 34px;
+}
+
+.brand { display: flex; gap: 12px; align-items: center; font-weight: 800; letter-spacing: -0.02em; }
+.brand-mark { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 14px; background: var(--panel-strong); box-shadow: var(--shadow); }
+.nav-links { display: flex; gap: 18px; color: var(--muted); font-size: 14px; }
+.nav-links a:hover { color: var(--text); }
+
+.hero-grid {
+  display: grid; grid-template-columns: 1.25fr 0.75fr; gap: 28px; align-items: stretch;
+}
+
+.hero-copy, .hero-card, .kpi-card, .visual-card, .notice-card, .method-grid article, .match-card {
+  border: 1px solid var(--line);
+  background: linear-gradient(180deg, rgba(255,255,255,0.105), rgba(255,255,255,0.055));
+  backdrop-filter: blur(18px);
+  box-shadow: var(--shadow);
+}
+
+.hero-copy { padding: 50px; border-radius: var(--radius); position: relative; overflow: hidden; }
+.hero-copy::after {
+  content: ""; position: absolute; width: 260px; height: 260px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(83,230,177,0.18), transparent 70%);
+  right: -90px; bottom: -90px;
+}
+
+.eyebrow {
+  margin: 0 0 12px; color: var(--accent); font-size: 12px; text-transform: uppercase; letter-spacing: 0.16em; font-weight: 800;
+}
+h1 { margin: 0; font-size: clamp(42px, 7vw, 76px); line-height: 0.95; letter-spacing: -0.07em; max-width: 850px; }
+.hero-subtitle { color: var(--muted); font-size: 18px; line-height: 1.7; max-width: 780px; margin: 24px 0 0; }
+
+.hero-actions { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 30px; }
+.primary-btn, .secondary-btn, .ghost-btn {
+  border-radius: 999px; padding: 13px 18px; font-weight: 800; border: 1px solid var(--line); cursor: pointer;
+}
+.primary-btn { background: linear-gradient(135deg, var(--accent), #99ffd9); color: #06111e; }
+.secondary-btn, .ghost-btn { background: rgba(255,255,255,0.08); color: var(--text); }
+
+.hero-card { border-radius: var(--radius); padding: 28px; display: flex; flex-direction: column; justify-content: space-between; min-height: 100%; }
+.card-label { color: var(--muted); margin: 0 0 18px; }
+.featured-match .teams { font-size: 24px; font-weight: 900; line-height: 1.3; }
+.featured-match .score { font-size: 58px; line-height: 1; font-weight: 950; letter-spacing: -0.06em; margin: 22px 0; color: var(--accent-3); }
+.featured-match .details { color: var(--muted); line-height: 1.6; }
+
+.kpi-section {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin: 12px 0 34px;
+}
+.kpi-card { border-radius: 20px; padding: 22px; }
+.kpi-value { display: block; font-size: 34px; font-weight: 950; letter-spacing: -0.05em; }
+.kpi-value.small { font-size: 18px; line-height: 1.25; }
+.kpi-label { color: var(--muted); font-size: 13px; }
+
+.visual-section { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin: 36px 0; }
+.visual-card { border-radius: var(--radius); padding: 26px; }
+.section-heading h2 { margin: 0 0 10px; font-size: clamp(28px, 4vw, 42px); letter-spacing: -0.05em; }
+.section-heading p { color: var(--muted); line-height: 1.6; max-width: 850px; }
+
+.bar-row { display: grid; grid-template-columns: 150px 1fr 54px; gap: 12px; align-items: center; margin: 14px 0; font-size: 13px; }
+.bar-label { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: var(--text); }
+.bar-shell { height: 10px; background: rgba(255,255,255,0.08); border-radius: 999px; overflow: hidden; }
+.bar-fill { height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--accent-2), var(--accent)); }
+.bar-fill.upset { background: linear-gradient(90deg, var(--accent-3), var(--danger)); }
+.bar-value { color: var(--muted); text-align: right; }
+
+.match-section, .methodology-section, .data-section { padding: 44px 0; }
+
+.filter-panel {
+  display: grid; grid-template-columns: 1.4fr repeat(3, minmax(160px, 0.5fr)); gap: 12px;
+  margin: 22px 0 14px;
+}
+input, select {
+  width: 100%;
+  border: 1px solid var(--line);
+  background: rgba(255,255,255,0.08);
+  color: var(--text);
+  border-radius: 16px;
+  padding: 14px 16px;
+  outline: none;
+}
+select option { color: #0b1320; }
+input::placeholder { color: rgba(238,245,255,0.52); }
+
+.match-toolbar { display: flex; justify-content: space-between; align-items: center; color: var(--muted); margin: 18px 0; }
+
+.match-grid {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px;
+}
+
+.match-card { border-radius: 22px; padding: 20px; transition: transform 0.2s ease, border-color 0.2s ease; }
+.match-card:hover { transform: translateY(-3px); border-color: rgba(83,230,177,0.55); }
+.match-meta { display: flex; justify-content: space-between; align-items: center; color: var(--muted); font-size: 12px; margin-bottom: 14px; }
+.badge { padding: 6px 10px; border-radius: 999px; background: rgba(255,255,255,0.08); color: var(--muted); font-weight: 800; }
+.badge.market { color: #041820; background: var(--accent); }
+.badge.completed { color: #06111e; background: var(--accent-3); }
+.teams-line { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.team { flex: 1; }
+.team.away { text-align: right; }
+.team-name { display: block; font-size: 15px; font-weight: 900; }
+.team-flag { font-size: 24px; }
+.vs { color: var(--muted); font-size: 12px; font-weight: 900; }
+.predicted-score { text-align: center; margin: 20px 0; }
+.predicted-score .label { display: block; color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: 0.12em; }
+.predicted-score .value { display: block; font-size: 42px; font-weight: 950; letter-spacing: -0.06em; color: var(--accent-3); }
+.predicted-result { color: var(--text); font-weight: 900; text-align: center; margin-top: -8px; }
+
+.probabilities { margin: 18px 0; display: grid; gap: 10px; }
+.prob-row { display: grid; grid-template-columns: 70px 1fr 48px; gap: 9px; align-items: center; font-size: 12px; color: var(--muted); }
+.prob-track { height: 8px; background: rgba(255,255,255,0.08); border-radius: 999px; overflow: hidden; }
+.prob-bar { height: 100%; border-radius: inherit; background: var(--accent-2); }
+.prob-bar.win { background: var(--accent); }
+.prob-bar.draw { background: var(--accent-3); }
+.card-footer { display: flex; justify-content: space-between; gap: 8px; color: var(--muted); font-size: 12px; border-top: 1px solid var(--line); padding-top: 14px; }
+.scorelines { margin-top: 14px; border-top: 1px solid var(--line); padding-top: 12px; }
+.scorelines summary { color: var(--accent); cursor: pointer; font-weight: 800; font-size: 13px; }
+.score-chip-wrap { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.score-chip { border: 1px solid var(--line); background: rgba(255,255,255,0.06); color: var(--muted); border-radius: 999px; padding: 7px 10px; font-size: 12px; }
+
+.method-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+.method-grid article { border-radius: 22px; padding: 24px; }
+.step { display: inline-grid; place-items: center; width: 38px; height: 38px; border-radius: 14px; background: rgba(83,230,177,0.12); color: var(--accent); font-weight: 950; margin-bottom: 14px; }
+.method-grid h3 { margin: 0 0 10px; }
+.method-grid p { color: var(--muted); line-height: 1.6; font-size: 14px; }
+
+.notice-card { border-radius: var(--radius); padding: 30px; }
+.notice-card p { color: var(--muted); line-height: 1.7; }
+.generated-at { font-size: 13px; }
+
+footer { color: var(--muted); text-align: center; padding: 40px 0 50px; }
+
+@media (max-width: 980px) {
+  .hero-grid, .visual-section, .filter-panel { grid-template-columns: 1fr; }
+  .kpi-section { grid-template-columns: repeat(2, 1fr); }
+  .match-grid { grid-template-columns: repeat(2, 1fr); }
+  .method-grid { grid-template-columns: repeat(2, 1fr); }
+  .hero-copy { padding: 34px; }
+}
+
+@media (max-width: 640px) {
+  .nav { align-items: flex-start; gap: 16px; flex-direction: column; }
+  .nav-links { flex-wrap: wrap; }
+  .site-shell { width: min(100% - 20px, 1180px); }
+  .kpi-section, .match-grid, .method-grid { grid-template-columns: 1fr; }
+  .bar-row { grid-template-columns: 108px 1fr 48px; }
+}
+
+</style>
+</head>
+<body>
+  <div class="site-shell">
+    <header class="hero">
+      <nav class="nav">
+        <div class="brand">
+          <span class="brand-mark">⚽</span>
+          <span>WC26 Forecast Lab</span>
+        </div>
+        <div class="nav-links">
+          <a href="#matches">Predictions</a>
+          <a href="#methodology">Methodology</a>
+          <a href="#data">Data Notes</a>
+        </div>
+      </nav>
+
+      <section class="hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow">Data Mining • Predictive Modeling • Monte Carlo Forecasting</p>
+          <h1>FIFA World Cup 2026 Match Forecast Dashboard</h1>
+          <p class="hero-subtitle">
+            A professional static dashboard showing predicted exact scorelines, match-result probabilities,
+            model confidence, and upset-risk indicators for each available World Cup 2026 fixture.
+          </p>
+          <div class="hero-actions">
+            <a class="primary-btn" href="#matches">Explore predictions</a>
+            <a class="secondary-btn" href="data/wc2026_predictions_v2_state_of_art.csv" download>Download CSV</a>
+          </div>
+        </div>
+        <div class="hero-card">
+          <p class="card-label">Featured prediction</p>
+          <div id="featuredMatch" class="featured-match"></div>
+        </div>
+      </section>
+    </header>
+
+    <main>
+      <section class="kpi-section" aria-label="Forecast summary">
+        <div class="kpi-card">
+          <span id="totalMatches" class="kpi-value">—</span>
+          <span class="kpi-label">matches in file</span>
+        </div>
+        <div class="kpi-card">
+          <span id="predictedMatches" class="kpi-value">—</span>
+          <span class="kpi-label">matches with score forecasts</span>
+        </div>
+        <div class="kpi-card">
+          <span id="marketMatches" class="kpi-value">—</span>
+          <span class="kpi-label">market-enhanced forecasts</span>
+        </div>
+        <div class="kpi-card">
+          <span id="modelVersion" class="kpi-value small">—</span>
+          <span class="kpi-label">model version</span>
+        </div>
+      </section>
+
+      <section class="visual-section">
+        <div class="visual-card">
+          <div class="section-heading">
+            <p class="eyebrow">Probability landscape</p>
+            <h2>Most confident scheduled forecasts</h2>
+          </div>
+          <div id="confidenceChart" class="bar-chart"></div>
+        </div>
+        <div class="visual-card">
+          <div class="section-heading">
+            <p class="eyebrow">Risk signal</p>
+            <h2>Highest upset-risk matches</h2>
+          </div>
+          <div id="upsetChart" class="bar-chart"></div>
+        </div>
+      </section>
+
+      <section id="matches" class="match-section">
+        <div class="section-heading">
+          <p class="eyebrow">Match-by-match predictions</p>
+          <h2>Predicted score and result for each fixture</h2>
+          <p>
+            Use the filters to explore by team, group, match status, or confidence level.
+            Completed matches show actual scores; scheduled matches show predictive-model outputs.
+          </p>
+        </div>
+
+        <div class="filter-panel">
+          <input id="searchInput" type="search" placeholder="Search team, group, or match..." />
+          <select id="groupFilter">
+            <option value="">All groups</option>
+          </select>
+          <select id="statusFilter">
+            <option value="">All statuses</option>
+            <option value="scheduled">Scheduled</option>
+            <option value="completed">Completed</option>
+          </select>
+          <select id="confidenceFilter">
+            <option value="">All confidence levels</option>
+            <option value="high">High confidence</option>
+            <option value="medium">Medium confidence</option>
+            <option value="low">Low confidence</option>
+          </select>
+        </div>
+
+        <div class="match-toolbar">
+          <span id="matchCount">—</span>
+          <button id="resetFilters" class="ghost-btn">Reset filters</button>
+        </div>
+
+        <div id="matchGrid" class="match-grid"></div>
+      </section>
+
+      <section id="methodology" class="methodology-section">
+        <div class="section-heading">
+          <p class="eyebrow">Academic procedure</p>
+          <h2>How the prediction pipeline works</h2>
+        </div>
+        <div class="method-grid">
+          <article>
+            <span class="step">01</span>
+            <h3>Data mining and cleaning</h3>
+            <p>
+              Match fixtures, team names, stages, groups, completed results, and generated forecast fields
+              are standardized into one clean analytical table suitable for downstream modeling and visualization.
+            </p>
+          </article>
+          <article>
+            <span class="step">02</span>
+            <h3>Feature-driven forecasting</h3>
+            <p>
+              The modeling file stores pre-match expected goals, result probabilities, confidence labels,
+              uncertainty bands, upset risk, and data-quality indicators for each scheduled fixture.
+            </p>
+          </article>
+          <article>
+            <span class="step">03</span>
+            <h3>Probabilistic interpretation</h3>
+            <p>
+              Instead of making certainty claims, the dashboard displays the predicted exact scoreline
+              alongside win/draw/loss probabilities and top scoreline alternatives where available.
+            </p>
+          </article>
+          <article>
+            <span class="step">04</span>
+            <h3>Public communication</h3>
+            <p>
+              The final product converts model outputs into an interactive web experience that is readable
+              for recruiters, classmates, football fans, and data-science reviewers.
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <section id="data" class="data-section">
+        <div class="notice-card">
+          <h2>Important forecast note</h2>
+          <p>
+            Football prediction is uncertain by nature. This dashboard reports the most likely scoreline and
+            probability distribution from the uploaded model output. It is a data-science portfolio project,
+            not betting advice.
+          </p>
+          <p id="generatedAt" class="generated-at"></p>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <p>Built for a World Cup 2026 data mining and predictive modeling project.</p>
+    </footer>
+  </div>
+
+  <script>
+
+const state = {
+  data: null,
+  filtered: [],
+  filters: { search: "", group: "", status: "", confidence: "" }
+};
+
+const $ = (id) => document.getElementById(id);
+const pct = (v) => (v === null || v === undefined || v === "" || Number.isNaN(Number(v))) ? "—" : `${Number(v).toFixed(1)}%`;
+const safe = (v) => (v === null || v === undefined || v === "") ? "—" : v;
+
+function readableResult(v) {
+  const map = { home_win: "Home Win", away_win: "Away Win", draw: "Draw" };
+  return map[v] || v || "—";
+}
+
+function dateLabel(dateString) {
+  if (!dateString) return "Date TBA";
+  const date = new Date(`${dateString}T00:00:00`);
+  return date.toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
+}
+
+function loadGroupOptions(groups) {
+  const groupFilter = $("groupFilter");
+  groups.forEach(g => {
+    const opt = document.createElement("option");
+    opt.value = g;
+    opt.textContent = `Group ${g}`;
+    groupFilter.appendChild(opt);
+  });
+}
+
+function setKpis(meta) {
+  $("totalMatches").textContent = meta.total_matches;
+  $("predictedMatches").textContent = meta.predicted_matches;
+  $("marketMatches").textContent = meta.market_matches;
+  $("modelVersion").textContent = meta.model_version;
+  $("generatedAt").textContent = `Generated at: ${meta.generated_at || "not provided"}`;
+}
+
+function setFeatured(matches) {
+  const candidates = matches
+    .filter(m => m.status === "scheduled" && m.predicted_exact_score)
+    .sort((a, b) => (Number(b.confidence || 0) - Number(a.confidence || 0)));
+  const m = candidates[0] || matches.find(x => x.predicted_exact_score) || matches[0];
+  if (!m) return;
+  $("featuredMatch").innerHTML = `
+    <div class="teams">${m.home_flag || ""} ${m.home_team}<br><span class="muted">vs</span><br>${m.away_flag || ""} ${m.away_team}</div>
+    <div class="score">${safe(m.predicted_exact_score)}</div>
+    <div class="details">
+      ${dateLabel(m.date)} • Group ${safe(m.group)}<br>
+      Predicted result: <strong>${readableResult(m.predicted_result)}</strong><br>
+      Confidence: <strong>${pct(m.confidence_pct)}</strong>
+    </div>
+  `;
+}
+
+function renderBarChart(containerId, matches, valueKey, type = "confidence") {
+  const el = $(containerId);
+  const top = matches
+    .filter(m => m.status === "scheduled" && m[valueKey] !== null && m[valueKey] !== undefined)
+    .sort((a,b) => Number(b[valueKey] || 0) - Number(a[valueKey] || 0))
+    .slice(0, 8);
+
+  el.innerHTML = top.map(m => {
+    const value = Number(m[valueKey] || 0);
+    const label = `${m.home_team} vs ${m.away_team}`;
+    return `
+      <div class="bar-row" title="${label}">
+        <div class="bar-label">${label}</div>
+        <div class="bar-shell"><div class="bar-fill ${type === "upset" ? "upset" : ""}" style="width:${Math.max(2, Math.min(100, value))}%"></div></div>
+        <div class="bar-value">${value.toFixed(1)}%</div>
+      </div>
+    `;
+  }).join("");
+}
+
+function probabilityRows(m) {
+  const homePct = Number(m.final_home_win_pct || 0);
+  const drawPct = Number(m.final_draw_pct || 0);
+  const awayPct = Number(m.final_away_win_pct || 0);
+  const max = Math.max(homePct, drawPct, awayPct);
+
+  const row = (label, value, cls) => `
+    <div class="prob-row">
+      <span>${label}</span>
+      <div class="prob-track">
+        <div class="prob-bar ${value === max ? "win" : cls}" style="width:${Math.max(0, Math.min(100, value))}%"></div>
+      </div>
+      <span>${value ? value.toFixed(1) + "%" : "—"}</span>
+    </div>
+  `;
+
+  if (!m.predicted_exact_score) {
+    return `<div class="prob-row"><span>Model</span><div class="prob-track"><div class="prob-bar" style="width:0%"></div></div><span>—</span></div>`;
+  }
+
+  return `
+    ${row("Home", homePct, "")}
+    ${row("Draw", drawPct, "draw")}
+    ${row("Away", awayPct, "")}
+  `;
+}
+
+function scorelineDetails(m) {
+  if (!m.top_scorelines || !m.top_scorelines.length) return "";
+  return `
+    <details class="scorelines">
+      <summary>Top scoreline alternatives</summary>
+      <div class="score-chip-wrap">
+        ${m.top_scorelines.map(s => `<span class="score-chip">${s.score} • ${pct(s.prob)}</span>`).join("")}
+      </div>
+    </details>
+  `;
+}
+
+function matchCard(m) {
+  const completed = m.status === "completed";
+  const scoreLabel = completed ? "Actual score" : "Predicted exact score";
+  const scoreValue = completed
+    ? `${safe(m.actual_home_score)}-${safe(m.actual_away_score)}`
+    : safe(m.predicted_exact_score);
+
+  const badge = completed
+    ? `<span class="badge completed">Completed</span>`
+    : (m.market_available ? `<span class="badge market">Market enhanced</span>` : `<span class="badge">Model forecast</span>`);
+
+  return `
+    <article class="match-card">
+      <div class="match-meta">
+        <span>${dateLabel(m.date)} • Group ${safe(m.group)}</span>
+        ${badge}
+      </div>
+
+      <div class="teams-line">
+        <div class="team">
+          <span class="team-flag">${m.home_flag || ""}</span>
+          <span class="team-name">${m.home_team}</span>
+        </div>
+        <span class="vs">VS</span>
+        <div class="team away">
+          <span class="team-flag">${m.away_flag || ""}</span>
+          <span class="team-name">${m.away_team}</span>
+        </div>
+      </div>
+
+      <div class="predicted-score">
+        <span class="label">${scoreLabel}</span>
+        <span class="value">${scoreValue}</span>
+      </div>
+      <div class="predicted-result">Predicted result: ${readableResult(m.predicted_result)}</div>
+
+      <div class="probabilities">${probabilityRows(m)}</div>
+
+      <div class="card-footer">
+        <span>Confidence: <strong>${pct(m.confidence_pct)}</strong></span>
+        <span>Upset risk: <strong>${pct(m.upset_risk_pct)}</strong></span>
+      </div>
+
+      ${scorelineDetails(m)}
+    </article>
+  `;
+}
+
+function applyFilters() {
+  const search = state.filters.search.trim().toLowerCase();
+  state.filtered = state.data.matches.filter(m => {
+    const haystack = `${m.home_team} ${m.away_team} group ${m.group} ${m.predicted_result} ${m.status}`.toLowerCase();
+    const matchesSearch = !search || haystack.includes(search);
+    const matchesGroup = !state.filters.group || m.group === state.filters.group;
+    const matchesStatus = !state.filters.status || m.status === state.filters.status;
+    const matchesConfidence = !state.filters.confidence || m.confidence_label === state.filters.confidence;
+    return matchesSearch && matchesGroup && matchesStatus && matchesConfidence;
+  });
+  renderMatches();
+}
+
+function renderMatches() {
+  $("matchCount").textContent = `${state.filtered.length} matches shown`;
+  $("matchGrid").innerHTML = state.filtered.map(matchCard).join("") || `
+    <div class="notice-card">
+      <h3>No matches found</h3>
+      <p>Try clearing filters or searching for another team.</p>
+    </div>
+  `;
+}
+
+function bindFilters() {
+  $("searchInput").addEventListener("input", (e) => { state.filters.search = e.target.value; applyFilters(); });
+  $("groupFilter").addEventListener("change", (e) => { state.filters.group = e.target.value; applyFilters(); });
+  $("statusFilter").addEventListener("change", (e) => { state.filters.status = e.target.value; applyFilters(); });
+  $("confidenceFilter").addEventListener("change", (e) => { state.filters.confidence = e.target.value; applyFilters(); });
+  $("resetFilters").addEventListener("click", () => {
+    state.filters = { search: "", group: "", status: "", confidence: "" };
+    $("searchInput").value = "";
+    $("groupFilter").value = "";
+    $("statusFilter").value = "";
+    $("confidenceFilter").value = "";
+    applyFilters();
+  });
+}
+
+async function init() {
+  state.data = {
+  "meta": {
+    "total_matches": 72,
+    "scheduled_matches": 56,
+    "completed_matches": 16,
+    "predicted_matches": 56,
+    "market_matches": 2,
+    "model_version": "wc2026-sota-v2.0",
+    "generated_at": "2026-06-16T16:29:28.682000+00:00",
+    "groups": [
+      "A",
+      "B",
+      "C",
+      "D",
+      "E",
+      "F",
+      "G",
+      "H",
+      "I",
+      "J",
+      "K",
+      "L"
+    ],
+    "teams": [
+      "Algeria",
+      "Argentina",
+      "Australia",
+      "Austria",
+      "Belgium",
+      "Bosnia and Herzegovina",
+      "Brazil",
+      "Canada",
+      "Cape Verde",
+      "Colombia",
+      "Croatia",
+      "Curaçao",
+      "Czech Republic",
+      "DR Congo",
+      "Ecuador",
+      "Egypt",
+      "England",
+      "France",
+      "Germany",
+      "Ghana",
+      "Haiti",
+      "Iran",
+      "Iraq",
+      "Ivory Coast",
+      "Japan",
+      "Jordan",
+      "Mexico",
+      "Morocco",
+      "Netherlands",
+      "New Zealand",
+      "Norway",
+      "Panama",
+      "Paraguay",
+      "Portugal",
+      "Qatar",
+      "Saudi Arabia",
+      "Scotland",
+      "Senegal",
+      "South Africa",
+      "South Korea",
+      "Spain",
+      "Sweden",
+      "Switzerland",
+      "Tunisia",
+      "Turkey",
+      "United States",
+      "Uruguay",
+      "Uzbekistan"
+    ]
+  },
+  "matches": [
+    {
+      "match_id": "1",
+      "date": "2026-06-11",
+      "stage": "Group",
+      "group": "A",
+      "home_team": "Mexico",
+      "away_team": "South Africa",
+      "status": "completed",
+      "actual_home_score": "2",
+      "actual_away_score": "0",
+      "predicted_result": "home_win",
+      "model_version": "wc2026-sota-v2.0",
+      "generated_at": "2026-06-16T16:29:28.682000+00:00",
+      "predicted_home_goals": "",
+      "predicted_away_goals": "",
+      "predicted_exact_score": "",
+      "top_10_scorelines_json": "",
+      "model_home_win_prob": "",
+      "model_draw_prob": "",
+      "model_away_win_prob": "",
+      "market_home_win_prob": "",
+      "market_draw_prob": "",
+      "market_away_win_prob": "",
+      "final_home_win_prob": "",
+      "final_draw_prob": "",
+      "final_away_win_prob": "",
+      "confidence": "",
+      "confidence_label": "",
+      "uncertainty_band": "",
+      "upset_risk": "",
+      "model_market_disagreement": "",
+      "data_quality_score": "",
+      "home_flag": "🇲🇽",
+      "away_flag": "🇿🇦",
+      "predicted_result_label": "Home Win",
+      "final_home_win_pct": null,
+      "final_draw_pct": null,
+      "final_away_win_pct": null,
+      "model_home_win_pct": null,
+      "model_draw_pct": null,
+      "model_away_win_pct": null,
+      "confidence_pct": null,
+      "upset_risk_pct": null,
+      "market_available": false,
+      "top_scorelines": []
+    },
+    {
+      "match_id": "2",
+      "date": "2026-06-11",
+      "stage": "Group",
+      "group": "A",
+      "home_team": "South Korea",
+      "away_team": "Czech Republic",
+      "status": "completed",
+      "actual_home_score": "2",
+      "actual_away_score": "1",
+      "predicted_result": "home_win",
+      "model_version": "wc2026-sota-v2.0",
+      "generated_at": "2026-06-16T16:29:28.682000+00:00",
+      "predicted_home_goals": "",
+      "predicted_away_goals": "",
+      "predicted_exact_score": "",
+      "top_10_scorelines_json": "",
+      "model_home_win_prob": "",
+      "model_draw_prob": "",
+      "model_away_win_prob": "",
+      "market_home_win_prob": "",
+      "market_draw_prob": "",
+      "market_away_win_prob": "",
+      "final_home_win_prob": "",
+      "final_draw_prob": "",
+      "final_away_win_prob": "",
+      "confidence": "",
+      "confidence_label": "",
+      "uncertainty_band": "",
+      "upset_risk": "",
+      "model_market_disagreement": "",
+      "data_quality_score": "",
+      "home_flag": "🇰🇷",
+      "away_flag": "🇨🇿",
+      "predicted_result_label": "Home Win",
+      "final_home_win_pct": null,
+      "final_draw_pct": null,
+      "final_away_win_pct": null,
+      "model_home_win_pct": null,
+      "model_draw_pct": null,
+      "model_away_win_pct": null,
+      "confidence_pct": null,
+      "upset_risk_pct": null,
+      "market_available": false,
+      "top_scorelines": []
+    },
+    {
+      "match_id": "3",
+      "date": "2026-06-12",
+      "stage": "Group",
+      "group": "B",
+      "home_team": "Canada",
+      "away_team": "Bosnia and Herzegovina",
+      "status": "completed",
+      "actual_home_score": "1",
+      "actual_away_score": "1",
+      "predicted_result": "draw",
+      "model_version": "wc2026-sota-v2.0",
+      "generated_at": "2026-06-16T16:29:28.682000+00:00",
+      "predicted_home_goals": "",
+      "predicted_away_goals": "",
+      "predicted_exact_score": "",
+      "top_10_scorelines_json": "",
+      "model_home_win_prob": "",
+      "model_draw_prob": "",
+      "model_away_win_prob": "",
+      "market_home_win_prob": "",
+      "market_draw_prob": "",
+      "market_away_win_prob": "",
+      "final_home_win_prob": "",
+      "final_draw_prob": "",
+      "final_away_win_prob": "",
+      "confidence": "",
+      "confidence_label": "",
+      "uncertainty_band": "",
+      "upset_risk": "",
+      "model_market_disagreement": "",
+      "data_quality_score": "",
+      "home_flag": "🇨🇦",
+      "away_flag": "🇧🇦",
+      "predicted_result_label": "Draw",
+      "final_home_win_pct": null,
+      "final_draw_pct": null,
+      "final_away_win_pct": null,
+      "model_home_win_pct": null,
+      "model_draw_pct": null,
+      "model_away_win_pct": null,
+      "confidence_pct": null,
+      "upset_risk_pct": null,
+      "market_available": false,
+      "top_scorelines": []
+    },
+    {
+      "match_id": "4",
+      "date": "2026-06-12",
+      "stage": "Group",
+      "group": "D",
+      "home_team": "United States",
+      "away_team": "Paraguay",
+      "status": "completed",
+      "actual_home_score": "4",
+      "actual_away_score": "1",
+      "predicted_result": "home_win",
+      "model_version": "wc2026-sota-v2.0",
+      "generated_at": "2026-06-16T16:29:28.682000+00:00",
+      "predicted_home_goals": "",
+      "predicted_away_goals": "",
+      "predicted_exact_score": "",
+      "top_10_scorelines_json": "",
+      "model_home_win_prob": "",
+      "model_draw_prob": "",
+      "model_away_win_prob": "",
+      "market_home_win_prob": "",
+      "market_draw_prob": "",
+      "market_away_win_prob": "",
+      "final_home_win_prob": "",
+      "final_draw_prob": "",
+      "final_away_win_prob": "",
+      "confidence": "",
+      "confidence_label": "",
+      "uncertainty_band": "",
+      "upset_risk": "",
+      "model_market_disagreement": "",
+      "data_quality_score": "",
+      "home_flag": "🇺🇸",
+      "away_flag": "🇵🇾",
+      "predicted_result_label": "Home Win",
+      "final_home_win_pct": null,
+      "final_draw_pct": null,
+      "final_away_win_pct": null,
+      "model_home_win_pct": null,
+      "model_draw_pct": null,
+      "model_away_win_pct": null,
+      "confidence_pct": null,
+      "upset_risk_pct": null,
+      "market_available": false,
+      "top_scorelines": []
+    },
+    {
+      "match_id": "5",
+      "date": "2026-06-13",
+      "stage": "Group",
+      "group": "B",
+      "home_team": "Qatar",
+      "away_team": "Switzerland",
+      "status": "completed",
+      "actual_home_score": "1",
+      "actual_away_score": "1",
+      "predicted_result": "draw",
+      "model_version": "wc2026-sota-v2.0",
+      "generated_at": "2026-06-16T16:29:28.682000+00:00",
+      "predicted_home_goals": "",
+      "predicted_away_goals": "",
+      "predicted_exact_score": "",
+      "top_10_scorelines_json": "",
+      "model_home_win_prob": "",
+      "model_draw_prob": "",
+      "model_away_win_prob": "",
+      "market_home_win_prob": "",
+      "market_draw_prob": "",
+      "market_away_win_prob": "",
+      "final_home_win_prob": "",
+      "final_draw_prob": "",
+      "final_away_win_prob": "",
+      "confidence": "",
+      "confidence_label": "",
+      "uncertainty_band": "",
+      "upset_risk": "",
+      "model_market_disagreement": "",
+      "data_quality_score": "",
+      "home_flag": "🇶🇦",
+      "away_flag": "🇨🇭",
+      "predicted_result_label": "Draw",
+      "final_home_win_pct": null,
+      "final_draw_pct": null,
+      "final_away_win_pct": null,
+      "model_home_win_pct": null,
+      "model_draw_pct": null,
+      "model_away_win_pct": null,
+      "confidence_pct": null,
+      "upset_risk_pct": null,
+      "market_available": false,
+      "top_scorelines": []
+    },
+    {
+      "match_id": "6",
+      "date": "2026-06-13",
+      "stage": "Group",
+      "group": "C",
+      "home_team": "Brazil",
+      "away_team": "Morocco",
+      "status": "completed",
+      "actual_home_score": "1",
+      "actual_away_score": "1",
+      "predicted_result": "draw",
+      "model_version": "wc2026-sota-v2.0",
+      "generated_at": "2026-06-16T16:29:28.682000+00:00",
+      "predicted_home_goals": "",
+      "predicted_away_goals": "",
+      "predicted_exact_score": "",
+      "top_10_scorelines_json": "",
+      "model_home_win_prob": "",
+      "model_draw_prob": "",
+      "model_away_win_prob": "",
+      "market_home_win_prob": "",
+      "market_draw_prob": "",
+      "market_away_win_prob": "",
+      "final_home_win_prob": "",
+      "final_draw_prob": "",
+      "final_away_win_prob": "",
+      "confidence": "",
+      "confidence_label": "",
+      "uncertainty_band": "",
+      "upset_risk": "",
+      "model_market_disagreement": "",
+      "data_quality_score": "",
+      "home_flag": "🇧🇷",
+      "away_flag": "🇲🇦",
+      "predicted_result_label": "Draw",
+      "final_home_win_pct": null,
+      "final_draw_pct": null,
+      "final_away_win_pct": null,
+      "model_home_win_pct": null,
+      "model_draw_pct": null,
+      "model_away_win_pct": null,
+      "confidence_pct": null,
+      "upset_risk_pct": null,
+      "market_available": false,
+      "top_scorelines": []
+    },
+    {
+      "match_id": "7",
+      "date": "2026-06-13",
+      "stage": "Group",
+      "group": "C",
+      "home_team": "Haiti",
+      "away_team": "Scotland",
+      "status": "completed",
+      "actual_home_score": "0",
+      "actual_away_score": "1",
+      "predicted_result": "away_win",
+      "model_version": "wc2026-sota-v2.0",
+      "generated_at": "2026-06-16T16:29:28.682000+00:00",
+      "predicted_home_goals": "",
+      "predicted_away_goals": "",
+      "predicted_exact_score": "",
+      "top_10_scorelines_json": "",
+      "model_home_win_prob": "",
+      "model_draw_prob": "",
+      "model_away_win_prob": "",
+      "market_home_win_prob": "",
+      "market_draw_prob": "",
+      "market_away_win_prob": "",
+      "final_home_win_prob": "",
+      "final_draw_prob": "",
+      "final_away_win_prob": "",
+      "confidence": "",
+      "confidence_label": "",
+      "uncertainty_band": "",
+      "upset_risk": "",
+      "model_market_disagreement": "",
+      "data_quality_score": "",
+      "home_flag": "🇭🇹",
+      "away_flag": "🏴󠁧󠁢󠁳󠁣󠁴󠁿",
+      "predicted_result_label": "Away Win",
+      "final_home_win_pct": null,
+      "final_draw_pct": null,
+      "final_away_win_pct": null,
+      "model_home_win_pct": null,
+      "model_draw_pct": null,
+      "model_away_win_pct": null,
+      "confidence_pct": null,
+      "upset_risk_pct": null,
+      "market_available": false,
+      "top_scorelines": []
+    },
+    {
+      "match_id": "8",
+      "date": "2026-06-13",
+      "stage": "Group",
+      "group": "D",
+      "home_team": "Australia",
+      "away_team": "Turkey",
+      "status": "completed",
+      "actual_home_score": "2",
+      "actual_away_score": "0",
+      "predicted_result": "home_win",
+      "model_version": "wc2026-sota-v2.0",
+      "generated_at": "2026-06-16T16:29:28.682000+00:00",
+      "predicted_home_goals": "",
+      "predicted_away_goals": "",
+      "predicted_exact_score": "",
+      "top_10_scorelines_json": "",
+      "model_home_win_prob": "",
+      "model_draw_prob": "",
+      "model_away_win_prob": "",
+      "market_home_win_prob": "",
+      "market_draw_prob": "",
+      "market_away_win_prob": "",
+      "final_home_win_prob": "",
+      "final_draw_prob": "",
+      "final_away_win_prob": "",
+      "confidence": "",
+      "confidence_label": "",
+      "uncertainty_band": "",
+      "upset_risk": "",
+      "model_market_disagreement": "",
+      "data_quality_score": "",
+      "home_flag": "🇦🇺",
+      "away_flag": "🇹🇷",
+      "predicted_result_label": "Home Win",
+      "final_home_win_pct": null,
+      "final_draw_pct": null,
+      "final_away_win_pct": null,
+      "model_home_win_pct": null,
+      "model_draw_pct": null,
+      "model_away_win_pct": null,
+      "confidence_pct": null,
+      "upset_risk_pct": null,
+      "market_available": false,
+      "top_scorelines": []
+    },
+    {
+      "match_id": "9",
+      "date": "2026-06-14",
+      "stage": "Group",
+      "group": "F",
+      "home_team": "Sweden",
+      "away_team": "Tunisia",
+      "status": "completed",
+      "actual_home_score": "5",
+      "actual_away_score": "1",
+      "predicted_result": "home_win",
+      "model_version": "wc2026-sota-v2.0",
+      "generated_at": "2026-06-16T16:29:28.682000+00:00",
+      "predicted_home_goals": "",
+      "predicted_away_goals": "",
+      "predicted_exact_score": "",
+      "top_10_scorelines_json": "",
+      "model_home_win_prob": "",
+      "model_draw_prob": "",
+      "model_away_win_prob": "",
+      "market_home_win_prob": "",
+      "market_draw_prob": "",
+      "market_away_win_prob": "",
+      "final_home_win_prob": "",
+      "final_draw_prob": "",
+      "final_away_win_prob": "",
+      "confidence": "",
+      "confidence_label": "",
+      "uncertainty_band": "",
+      "upset_risk": "",
+      "model_market_disagreement": "",
+      "data_quality_score": "",
+      "home_flag": "🇸🇪",
+      "away_flag": "🇹🇳",
+      "predicted_result_label": "Home Win",
+      "final_home_win_pct": null,
+      "final_draw_pct": null,
+      "final_away_win_pct": null,
+      "model_home_win_pct": null,
+      "model_draw_pct": null,
+      "model_away_win_pct": null,
+      "confidence_pct": null,
+      "upset_risk_pct": null,
+      "market_available": false,
+      "top_scorelines": []
+    },
+    {
+      "match_id": "10",
+      "date": "2026-06-14",
+      "stage": "Group",
+      "group": "F",
+      "home_team": "Netherlands",
+      "away_team": "Japan",
+      "status": "completed",
+      "actual_home_score": "2",
+      "actual_away_score": "2",
+      "predicted_result": "draw",
+      "model_version": "wc2026-sota-v2.0",
+      "generated_at": "2026-06-16T16:29:28.682000+00:00",
+      "predicted_home_goals": "",
+      "predicted_away_goals": "",
+      "predicted_exact_score": "",
+      "top_10_scorelines_json": "",
+      "model_home_win_prob": "",
+      "model_draw_prob": "",
+      "model_away_win_prob": "",
+      "market_home_win_prob": "",
+      "market_draw_prob": "",
+      "market_away_win_prob": "",
+      "final_home_win_prob": "",
+      "final_draw_prob": "",
+      "final_away_win_prob": "",
+      "confidence": "",
+      "confidence_label": "",
+      "uncertainty_band": "",
+      "upset_risk": "",
+      "model_market_disagreement": "",
+      "data_quality_score": "",
+      "home_flag": "🇳🇱",
+      "away_flag": "🇯🇵",
+      "predicted_result_label": "Draw",
+      "final_home_win_pct": null,
+      "final_draw_pct": null,
+      "final_away_win_pct": null,
+      "model_home_win_pct": null,
+      "model_draw_pct": null,
+      "model_away_win_pct": null,
+      "confidence_pct": null,
+      "upset_risk_pct": null,
+      "market_available": false,
+      "top_scorelines": []
+    },
+    {
+      "match_id": "11",
+      "date": "2026-06-14",
+      "stage": "Group",
+      "group": "E",
+      "home_team": "Germany",
+      "away_team": "Curaçao",
+      "status": "completed",
+      "actual_home_score": "7",
+      "actual_away_score": "1",
+      "predicted_result": "home_win",
+      "model_version": "wc2026-sota-v2.0",
+      "generated_at": "2026-06-16T16:29:28.682000+00:00",
+      "predicted_home_goals": "",
+      "predicted_away_goals": "",
+      "predicted_exact_score": "",
+      "top_10_scorelines_json": "",
+      "model_home_win_prob": "",
+      "model_draw_prob": "",
+      "model_away_win_prob": "",
+      "market_home_win_prob": "",
+      "market_draw_prob": "",
+      "market_away_win_prob": "",
+      "final_home_win_prob": "",
+      "final_draw_prob": "",
+      "final_away_win_prob": "",
+      "confidence": "",
+      "confidence_label": "",
+      "uncertainty_band": "",
+      "upset_risk": "",
+      "model_market_disagreement": "",
+      "data_quality_score": "",
+      "home_flag": "🇩🇪",
+      "away_flag": "",
+      "predicted_result_label": "Home Win",
+      "final_home_win_pct": null,
+      "final_draw_pct": null,
+      "final_away_win_pct": null,
+      "model_home_win_pct": null,
+      "model_draw_pct": null,
+      "model_away_win_pct": null,
+      "confidence_pct": null,
+      "upset_risk_pct": null,
+      "market_available": false,
+      "top_scorelines": []
+    },
+    {
+      "match_id": "12",
+      "date": "2026-06-14",
+      "stage": "Group",
+      "group": "E",
+      "home_team": "Ivory Coast",
+      "away_team": "Ecuador",
+      "status": "completed",
+      "actual_home_score": "1",
+      "actual_away_score": "0",
+      "predicted_result": "home_win",
+      "model_version": "wc2026-sota-v2.0",
+      "generated_at": "2026-06-16T16:29:28.682000+00:00",
+      "predicted_home_goals": "",
+      "predicted_away_goals": "",
+      "predicted_exact_score": "",
+      "top_10_scorelines_json": "",
+      "model_home_win_prob": "",
+      "model_draw_prob": "",
+      "model_away_win_prob": "",
+      "market_home_win_prob": "",
+      "market_draw_prob": "",
+      "market_away_win_prob": "",
+      "final_home_win_prob": "",
+      "final_draw_prob": "",
+      "final_away_win_prob": "",
+      "confidence": "",
+      "confidence_label": "",
+      "uncertainty_band": "",
+      "upset_risk": "",
+      "model_market_disagreement": "",
+      "data_quality_score": "",
+      "home_flag": "🇨🇮",
+      "away_flag": "🇪🇨",
+      "predicted_result_label": "Home Win",
+      "final_home_win_pct": null,
+      "final_draw_pct": null,
+      "final_away_win_pct": null,
+      "model_home_win_pct": null,
+      "model_draw_pct": null,
+      "model_away_win_pct": null,
+      "confidence_pct": null,
+      "upset_risk_pct": null,
+      "market_available": false,
+      "top_scorelines": []
+    },
+    {
+      "match_id": "13",
+      "date": "2026-06-15",
+      "stage": "Group",
+      "group": "G",
+      "home_team": "Belgium",
+      "away_team": "Egypt",
+      "status": "completed",
+      "actual_home_score": "1",
+      "actual_away_score": "1",
+      "predicted_result": "draw",
+      "model_version": "wc2026-sota-v2.0",
+      "generated_at": "2026-06-16T16:29:28.682000+00:00",
+      "predicted_home_goals": "",
+      "predicted_away_goals": "",
+      "predicted_exact_score": "",
+      "top_10_scorelines_json": "",
+      "model_home_win_prob": "",
+      "model_draw_prob": "",
+      "model_away_win_prob": "",
+      "market_home_win_prob": "",
+      "market_draw_prob": "",
+      "market_away_win_prob": "",
+      "final_home_win_prob": "",
+      "final_draw_prob": "",
+      "final_away_win_prob": "",
+      "confidence": "",
+      "confidence_label": "",
+      "uncertainty_band": "",
+      "upset_risk": "",
+      "model_market_disagreement": "",
+      "data_quality_score": "",
+      "home_flag": "🇧🇪",
+      "away_flag": "🇪🇬",
+      "predicted_result_label": "Draw",
+      "final_home_win_pct": null,
+      "final_draw_pct": null,
+      "final_away_win_pct": null,
+      "model_home_win_pct": null,
+      "model_draw_pct": null,
+      "model_away_win_pct": null,
+      "confidence_pct": null,
+      "upset_risk_pct": null,
+      "market_available": false,
+      "top_scorelines": []
+    },
+    {
+      "match_id": "14",
+      "date": "2026-06-15",
+      "stage": "Group",
+      "group": "G",
+      "home_team": "Iran",
+      "away_team": "New Zealand",
+      "status": "completed",
+      "actual_home_score": "2",
+      "actual_away_score": "2",
+      "predicted_result": "draw",
+      "model_version": "wc2026-sota-v2.0",
+      "generated_at": "2026-06-16T16:29:28.682000+00:00",
+      "predicted_home_goals": "",
+      "predicted_away_goals": "",
+      "predicted_exact_score": "",
+      "top_10_scorelines_json": "",
+      "model_home_win_prob": "",
+      "model_draw_prob": "",
+      "model_away_win_prob": "",
+      "market_home_win_prob": "",
+      "market_draw_prob": "",
+      "market_away_win_prob": "",
+      "final_home_win_prob": "",
+      "final_draw_prob": "",
+      "final_away_win_prob": "",
+      "confidence": "",
+      "confidence_label": "",
+      "uncertainty_band": "",
+      "upset_risk": "",
+      "model_market_disagreement": "",
+      "data_quality_score": "",
+      "home_flag": "🇮🇷",
+      "away_flag": "🇳🇿",
+      "predicted_result_label": "Draw",
+      "final_home_win_pct": null,
+      "final_draw_pct": null,
+      "final_away_win_pct": null,
+      "model_home_win_pct": null,
+      "model_draw_pct": null,
+      "model_away_win_pct": null,
+      "confidence_pct": null,
+      "upset_risk_pct": null,
+      "market_available": false,
+      "top_scorelines": []
+    },
+    {
+      "match_id": "15",
+      "date": "2026-06-15",
+      "stage": "Group",
+      "group": "H",
+      "home_team": "Spain",
+      "away_team": "Cape Verde",
+      "status": "completed",
+      "actual_home_score": "0",
+      "actual_away_score": "0",
+      "predicted_result": "draw",
+      "model_version": "wc2026-sota-v2.0",
+      "generated_at": "2026-06-16T16:29:28.682000+00:00",
+      "predicted_home_goals": "",
+      "predicted_away_goals": "",
+      "predicted_exact_score": "",
+      "top_10_scorelines_json": "",
+      "model_home_win_prob": "",
+      "model_draw_prob": "",
+      "model_away_win_prob": "",
+      "market_home_win_prob": "",
+      "market_draw_prob": "",
+      "market_away_win_prob": "",
+      "final_home_win_prob": "",
+      "final_draw_prob": "",
+      "final_away_win_prob": "",
+      "confidence": "",
+      "confidence_label": "",
+      "uncertainty_band": "",
+      "upset_risk": "",
+      "model_market_disagreement": "",
+      "data_quality_score": "",
+      "home_flag": "🇪🇸",
+      "away_flag": "🇨🇻",
+      "predicted_result_label": "Draw",
+      "final_home_win_pct": null,
+      "final_draw_pct": null,
+      "final_away_win_pct": null,
+      "model_home_win_pct": null,
+      "model_draw_pct": null,
+      "model_away_win_pct": null,
+      "confidence_pct": null,
+      "upset_risk_pct": null,
+      "market_available": false,
+      "top_scorelines": []
+    },
+    {
+      "match_id": "16",
+      "date": "2026-06-15",
+      "stage": "Group",
+      "group": "H",
+      "home_team": "Saudi Arabia",
+      "away_team": "Uruguay",
+      "status": "completed",
+      "actual_home_score": "1",
+      "actual_away_score": "1",
+      "predicted_result": "draw",
+      "model_version": "wc2026-sota-v2.0",
+      "generated_at": "2026-06-16T16:29:28.682000+00:00",
+      "predicted_home_goals": "",
+      "predicted_away_goals": "",
+      "predicted_exact_score": "",
+      "top_10_scorelines_json": "",
+      "model_home_win_prob": "",
+      "model_draw_prob": "",
+      "model_away_win_prob": "",
+      "market_home_win_prob": "",
+      "market_draw_prob": "",
+      "market_away_win_prob": "",
+      "final_home_win_prob": "",
+      "final_draw_prob": "",
+      "final_away_win_prob": "",
+      "confidence": "",
+      "confidence_label": "",
+      "uncertainty_band": "",
+      "upset_risk": "",
+      "model_market_disagreement": "",
+      "data_quality_score": "",
+      "home_flag": "🇸🇦",
+      "away_flag": "🇺🇾",
+      "predicted_result_label": "Draw",
+      "final_home_win_pct": null,
+      "final_draw_pct": null,
+      "final_away_win_pct": null,
+      "model_home_win_pct": null,
+      "model_draw_pct": null,
+      "model_away_win_pct": null,
+      "confidence_pct": null,
+      "upset_risk_pct": null,
+      "market_available": false,
+      "top_scorelines": []
+    },
+    {
+      "match_id": "17",
+      "date": "2026-06-16",
+      "stage": "Group",
+      "group": "J",
+      "home_team": "Austria",
+      "away_team": "Jordan",
+      "status": "scheduled",
+      "actual_home_score": "",
+      "actual_away_score": "",
+      "predicted_result": "home_win",
+      "model_version": "wc2026-sota-v2.0",
+      "generated_at": "2026-06-16T16:29:28.682000+00:00",
+      "predicted_home_goals": "1.99",
+      "predicted_away_goals": "1.1",
+      "predicted_exact_score": "1-1",
+      "top_10_scorelines_json": "[{\"score\": \"1-1\", \"prob\": 0.0995}, {\"score\": \"2-1\", \"prob\": 0.0992}, {\"score\": \"1-0\", \"prob\": 0.0906}, {\"score\": \"2-0\", \"prob\": 0.0904}, {\"score\": \"3-1\", \"prob\": 0.066}, {\"score\": \"3-0\", \"prob\": 0.0601}, {\"score\": \"1-2\", \"prob\": 0.0546}, {\"score\": \"2-2\", \"prob\": 0.0545}, {\"score\": \"0-1\", \"prob\": 0.0499}, {\"score\": \"0-0\", \"prob\": 0.0454}]",
+      "model_home_win_prob": "0.5747",
+      "model_draw_prob": "0.2447",
+      "model_away_win_prob": "0.1806",
+      "market_home_win_prob": "",
+      "market_draw_prob": "",
+      "market_away_win_prob": "",
+      "final_home_win_prob": "0.5747",
+      "final_draw_prob": "0.2447",
+      "final_away_win_prob": "0.1806",
+      "confidence": "0.5747",
+      "confidence_label": "medium",
+      "uncertainty_band": "0.0459",
+      "upset_risk": "0.4253",
+      "model_market_disagreement": "",
+      "data_quality_score": "0.6",
+      "home_flag": "🇦🇹",
+      "away_flag": "🇯🇴",
+      "predicted_result_label": "Home Win",
+      "final_home_win_pct": 57.5,
+      "final_draw_pct": 24.5,
+      "final_away_win_pct": 18.1,
+      "model_home_win_pct": 57.5,
+      "model_draw_pct": 24.5,
+      "model_away_win_pct": 18.1,
+      "confidence_pct": 57.5,
+      "upset_risk_pct": 42.5,
+      "market_available": false,
+      "top_scorelines": [
+        {
+          "score": "1-1",
+          "prob": 10.0
+        },
+        {
+          "score": "2-1",
+          "prob": 9.9
+        },
+        {
+          "score": "1-0",
+          "prob": 9.1
+        },
+        {
+          "score": "2-0",
+          "prob": 9.0
+        },
+        {
+          "score": "3-1",
+          "prob": 6.6
+        },
+        {
+          "score": "3-0",
+          "prob": 6.0
+        },
+        {
+          "score": "1-2",
+          "prob": 5.5
+        },
+        {
+          "score": "2-2",
+          "prob": 5.5
+        },
+        {
+          "score": "0-1",
+          "prob": 5.0
+        },
+        {
+          "score": "0-0",
+          "prob": 4.5
+        }
+      ]
+    },
+    {
+      "match_id": "18",
+      "date": "2026-06-16",
+      "stage": "Group",
+      "group": "J",
+      "home_team": "Argentina",
+      "away_team": "Algeria",
+      "status": "scheduled",
+      "actual_home_score": "",
+      "actual_away_score": "",
+      "predicted_result": "home_win",
+      "model_version": "wc2026-sota-v2.0",
+      "generated_at": "2026-06-16T16:29:28.682000+00:00",
+      "predicted_home_goals": "2.31",
+      "predicted_away_goals": "0.8",
+      "predicted_exact_score": "2-0",
+      "top_10_scorelines_json": "[{\"score\": \"2-0\", \"prob\": 0.1189}, {\"score\": \"1-0\", \"prob\": 0.103}, {\"score\": \"2-1\", \"prob\": 0.0956}, {\"score\": \"3-0\", \"prob\": 0.0914}, {\"score\": \"1-1\", \"prob\": 0.0829}, {\"score\": \"3-1\", \"prob\": 0.0735}, {\"score\": \"4-0\", \"prob\": 0.0527}, {\"score\": \"0-0\", \"prob\": 0.0447}, {\"score\": \"4-1\", \"prob\": 0.0424}, {\"score\": \"2-2\", \"prob\": 0.0384}]",
+      "model_home_win_prob": "0.7116",
+      "model_draw_prob": "0.1689",
+      "model_away_win_prob": "0.1194",
+      "market_home_win_prob": "",
+      "market_draw_prob": "",
+      "market_away_win_prob": "",
+      "final_home_win_prob": "0.7116",
+      "final_draw_prob": "0.1689",
+      "final_away_win_prob": "0.1194",
+      "confidence": "0.7116",
+      "confidence_label": "high",
+      "uncertainty_band": "0.0486",
+      "upset_risk": "0.2884",
+      "model_market_disagreement": "",
+      "data_quality_score": "0.6",
+      "home_flag": "🇦🇷",
+      "away_flag": "🇩🇿",
+      "predicted_result_label": "Home Win",
+      "final_home_win_pct": 71.2,
+      "final_draw_pct": 16.9,
+      "final_away_win_pct": 11.9,
+      "model_home_win_pct": 71.2,
+      "model_draw_pct": 16.9,
+      "model_away_win_pct": 11.9,
+      "confidence_pct": 71.2,
+      "upset_risk_pct": 28.8,
+      "market_available": false,
+      "top_scorelines": [
+        {
+          "score": "2-0",
+          "prob": 11.9
+        },
+        {
+          "score": "1-0",
+          "prob": 10.3
+        },
+        {
+          "score": "2-1",
+          "prob": 9.6
+        },
+        {
+          "score": "3-0",
+          "prob": 9.1
+        },
+        {
+          "score": "1-1",
+          "prob": 8.3
+        },
+        {
+          "score": "3-1",
+          "prob": 7.3
+        },
+        {
+          "score": "4-0",
+          "prob": 5.3
+        },
+        {
+          "score": "0-0",
+          "prob": 4.5
+        },
+        {
+          "score": "4-1",
+          "prob": 4.2
+        },
+        {
+          "score": "2-2",
+          "prob": 3.8
+        }
+      ]
+    },
+    {
+      "match_id": "19",
+      "date": "2026-06-16",
+      "stage": "Group",
+      "group": "I",
+      "home_team": "France",
+      "away_team": "Senegal",
+      "status": "scheduled",
+      "actual_home_score": "",
+      "actual_away_score": "",
+      "predicted_result": "home_win",
+      "model_version": "wc2026-sota-v2.0",
+      "generated_at": "2026-06-16T16:29:28.682000+00:00",
+      "predicted_home_goals": "2.09",
+      "predicted_away_goals": "1.15",
+      "predicted_exact_score": "2-1",
+      "top_10_scorelines_json": "[{\"score\": \"2-1\", \"prob\": 0.0985}, {\"score\": \"1-1\", \"prob\": 0.0943}, {\"score\": \"2-0\", \"prob\": 0.0856}, {\"score\": \"1-0\", \"prob\": 0.0819}, {\"score\": \"3-1\", \"prob\": 0.0686}, {\"score\": \"3-0\", \"prob\": 0.0597}, {\"score\": \"2-2\", \"prob\": 0.0567}, {\"score\": \"1-2\", \"prob\": 0.0542}, {\"score\": \"0-1\", \"prob\": 0.0451}, {\"score\": \"3-2\", \"prob\": 0.0395}]",
+      "model_home_win_prob": "0.5907",
+      "model_draw_prob": "0.2375",
+      "model_away_win_prob": "0.1718",
+      "market_home_win_prob": "0.6167",
+      "market_draw_prob": "0.243",
+      "market_away_win_prob": "0.1403",
+      "final_home_win_prob": "0.6041",
+      "final_draw_prob": "0.2404",
+      "final_away_win_prob": "0.1555",
+      "confidence": "0.6041",
+      "confidence_label": "high",
+      "uncertainty_band": "0.0456",
+      "upset_risk": "0.3959",
+      "model_market_disagreement": "0.0315",
+      "data_quality_score": "0.8",
+      "home_flag": "🇫🇷",
+      "away_flag": "🇸🇳",
+      "predicted_result_label": "Home Win",
+      "final_home_win_pct": 60.4,
+      "final_draw_pct": 24.0,
+      "final_away_win_pct": 15.6,
+      "model_home_win_pct": 59.1,
+      "model_draw_pct": 23.8,
+      "model_away_win_pct": 17.2,
+      "confidence_pct": 60.4,
+      "upset_risk_pct": 39.6,
+      "market_available": true,
+      "top_scorelines": [
+        {
+          "score": "2-1",
+          "prob": 9.8
+        },
+        {
+          "score": "1-1",
+          "prob": 9.4
+        },
+        {
+          "score": "2-0",
+          "prob": 8.6
+        },
+        {
+          "score": "1-0",
+          "prob": 8.2
+        },
+        {
+          "score": "3-1",
+          "prob": 6.9
+        },
+        {
+          "score": "3-0",
+          "prob": 6.0
+        },
+        {
+          "score": "2-2",
+          "prob": 5.7
+        },
+        {
+          "score": "1-2",
+          "prob": 5.4
+        },
+        {
+          "score": "0-1",
+          "prob": 4.5
+        },
+        {
+          "score": "3-2",
+          "prob": 4.0
+        }
+      ]
+    },
+    {
+      "match_id": "20",
+      "date": "2026-06-16",
+      "stage": "Group",
+      "group": "I",
+      "home_team": "Iraq",
+      "away_team": "Norway",
+      "status": "scheduled",
+      "actual_home_score": "",
+      "actual_away_score": "",
+      "predicted_result": "away_win",
+      "model_version": "wc2026-sota-v2.0",
+      "generated_at": "2026-06-16T16:29:28.682000+00:00",
+      "predicted_home_goals": "0.93",
+      "predicted_away_goals": "2.28",
+      "predicted_exact_score": "0-2",
+      "top_10_scorelines_json": "[{\"score\": \"0-2\", \"prob\": 0.1054}, {\"score\": \"1-2\", \"prob\": 0.0978}, {\"score\": \"0-1\", \"prob\": 0.0924}, {\"score\": \"1-1\", \"prob\": 0.0857}, {\"score\": \"0-3\", \"prob\": 0.0801}, {\"score\": \"1-3\", \"prob\": 0.0743}, {\"score\": \"0-4\", \"prob\": 0.0457}, {\"score\": \"2-2\", \"prob\": 0.0454}, {\"score\": \"1-4\", \"prob\": 0.0424}, {\"score\": \"0-0\", \"prob\": 0.0405}]",
+      "model_home_win_prob": "0.0952",
+      "model_draw_prob": "0.2069",
+      "model_away_win_prob": "0.6979",
+      "market_home_win_prob": "0.0686",
+      "market_draw_prob": "0.1428",
+      "market_away_win_prob": "0.7887",
+      "final_home_win_prob": "0.0809",
+      "final_draw_prob": "0.1726",
+      "final_away_win_prob": "0.7464",
+      "confidence": "0.7464",
+      "confidence_label": "high",
+      "uncertainty_band": "0.0336",
+      "upset_risk": "0.2536",
+      "model_market_disagreement": "0.0907",
+      "data_quality_score": "0.8",
+      "home_flag": "🇮🇶",
+      "away_flag": "🇳🇴",
+      "predicted_result_label": "Away Win",
+      "final_home_win_pct": 8.1,
+      "final_draw_pct": 17.3,
+      "final_away_win_pct": 74.6,
+      "model_home_win_pct": 9.5,
+      "model_draw_pct": 20.7,
+      "model_away_win_pct": 69.8,
+      "confidence_pct": 74.6,
+      "upset_risk_pct": 25.4,
+      "market_available": true,
+      "top_scorelines": [
+        {
+          "score": "0-2",
+          "prob": 10.5
+        },
+        {
+          "score": "1-2",
+          "prob": 9.8
+        },
+        {
+          "score": "0-1",
+          "prob": 9.2
+        },
+        {
+          "score": "1-1",
+          "prob": 8.6
+        },
+        {
+          "score": "0-3",
+          "prob": 8.0
+        },
+        {
+          "score": "1-3",
+          "prob": 7.4
+        },
+        {
+          "score": "0-4",
+          "prob": 4.6
+        },
+        {
+          "score": "2-2",
+          "prob": 4.5
+        },
+        {
+          "score": "1-4",
+          "prob": 4.2
+        },
+        {
+          "score": "0-0",
+          "prob": 4.0
+        }
+      ]
+    },
+    {
+      "match_id": "21",
+      "date": "2026-06-17",
+      "stage": "Group",
+      "group": "K",
+      "home_team": "Portugal",
+      "away_team": "DR Congo",
+      "status": "scheduled",
+      "actual_home_score": "",
+      "actual_away_score": "",
+      "predicted_result": "home_win",
+      "model_version": "wc2026-sota-v2.0",
+      "generated_at": "2026-06-16T16:29:28.682000+00:00",
+      "predicted_home_goals": "2.35",
+      "predicted_away_goals": "0.95",
+      "predicted_exact_score": "2-0",
+      "top_10_scorelines_json": "[{\"score\": \"2-0\", \"prob\": 0.1018}, {\"score\": \"2-1\", \"prob\": 0.0971}, {\"score\": \"1-0\", \"prob\": 0.0869}, {\"score\": \"1-1\", \"prob\": 0.0828}, {\"score\": \"3-0\", \"prob\": 0.0796}, {\"score\": \"3-1\", \"prob\": 0.0759}, {\"score\": \"4-0\", \"prob\": 0.0467}, {\"score\": \"2-2\", \"prob\": 0.0463}, {\"score\": \"4-1\", \"prob\": 0.0445}, {\"score\": \"1-2\", \"prob\": 0.0395}]",
+      "model_home_win_prob": "0.6699",
+      "model_draw_prob": "0.2168",
+      "model_away_win_prob": "0.1133",
+      "market_home_win_prob": "",
+      "market_draw_prob": "",
+      "market_away_win_prob": "",
+      "final_home_win_prob": "0.6699",
+      "final_draw_prob": "0.2168",
+      "final_away_win_prob": "0.1133",
+      "confidence": "0.6699",
+      "confidence_label": "high",
+      "uncertainty_band": "0.0472",
+      "upset_risk": "0.3301",
+      "model_market_disagreement": "",
+      "data_quality_score": "0.6",
+      "home_flag": "🇵🇹",
+      "away_flag": "🇨🇩",
+      "predicted_result_label": "Home Win",
+      "final_home_win_pct": 67.0,
+      "final_draw_pct": 21.7,
+      "final_away_win_pct": 11.3,
+      "model_home_win_pct": 67.0,
+      "model_draw_pct": 21.7,
+      "model_away_win_pct": 11.3,
+      "confidence_pct": 67.0,
+      "upset_risk_pct": 33.0,
+      "market_available": false,
+      "top_scorelines": [
+        {
+          "score": "2-0",
+          "prob": 10.2
+        },
+        {
+          "score": "2-1",
+          "prob": 9.7
+        },
+        {
+          "score": "1-0",
+          "prob": 8.7
+        },
+        {
+          "score": "1-1",
+          "prob": 8.3
+        },
+        {
+          "score": "3-0",
+          "prob": 8.0
+        },
+        {
+          "score": "3-1",
+          "prob": 7.6
+        },
+        {
+          "score": "4-0",
+          "prob": 4.7
+        },
+        {
+          "score": "2-2",
+          "prob": 4.6
+        },
+        {
+          "score": "4-1",
+          "prob": 4.5
+        },
+        {
+          "score": "1-2",
+          "prob": 4.0
+        }
+      ]
+    },
+    {
+      "match_id": "22",
+      "date": "2026-06-17",
+      "stage": "Group",
+      "group": "K",
+      "home_team": "Uzbekistan",
+      "away_team": "Colombia",
+      "status": "scheduled",
+      "actual_home_score": "",
+      "actual_away_score": "",
+      "predicted_result": "away_win",
+      "model_version": "wc2026-sota-v2.0",
+      "generated_at": "2026-06-16T16:29:28.682000+00:00",
+      "predicted_home_goals": "0.94",
+      "predicted_away_goals": "1.59",
+      "predicted_exact_score": "0-1",
+      "top_10_scorelines_json": "[{\"score\": \"0-1\", \"prob\": 0.127}, {\"score\": \"1-1\", \"prob\": 0.1192}, {\"score\": \"0-2\", \"prob\": 0.1008}, {\"score\": \"1-2\", \"prob\": 0.0946}, {\"score\": \"0-0\", \"prob\": 0.08}, {\"score\": \"1-0\", \"prob\": 0.0751}, {\"score\": \"2-1\", \"prob\": 0.0559}, {\"score\": \"0-3\", \"prob\": 0.0533}, {\"score\": \"1-3\", \"prob\": 0.0501}, {\"score\": \"2-2\", \"prob\": 0.0444}]",
+      "model_home_win_prob": "0.1225",
+      "model_draw_prob": "0.2713",
+      "model_away_win_prob": "0.6061",
+      "market_home_win_prob": "",
+      "market_draw_prob": "",
+      "market_away_win_prob": "",
+      "final_home_win_prob": "0.1225",
+      "final_draw_prob": "0.2713",
+      "final_away_win_prob": "0.6061",
+      "confidence": "0.6061",
+      "confidence_label": "high",
+      "uncertainty_band": "0.0293",
+      "upset_risk": "0.3939",
+      "model_market_disagreement": "",
+      "data_quality_score": "0.6",
+      "home_flag": "🇺🇿",
+      "away_flag": "🇨🇴",
+      "predicted_result_label": "Away Win",
+      "final_home_win_pct": 12.2,
+      "final_draw_pct": 27.1,
+      "final_away_win_pct": 60.6,
+      "model_home_win_pct": 12.2,
+      "model_draw_pct": 27.1,
+      "model_away_win_pct": 60.6,
+      "confidence_pct": 60.6,
+      "upset_risk_pct": 39.4,
+      "market_available": false,
+      "top_scorelines": [
+        {
+          "score": "0-1",
+          "prob": 12.7
+        },
+        {
+          "score": "1-1",
+          "prob": 11.9
+        },
+        {
+          "score": "0-2",
+          "prob": 10.1
+        },
+        {
+          "score": "1-2",
+          "prob": 9.5
+        },
+        {
+          "score": "0-0",
+          "prob": 8.0
+        },
+        {
+          "score": "1-0",
+          "prob": 7.5
+        },
+        {
+          "score": "2-1",
+          "prob": 5.6
+        },
+        {
+          "score": "0-3",
+          "prob": 5.3
+        },
+        {
+          "score": "1-3",
+          "prob": 5.0
+        },
+        {
+          "score": "2-2",
+          "prob": 4.4
+        }
+      ]
+    },
+    {
+      "match_id": "23",
+      "date": "2026-06-17",
+      "stage": "Group",
+      "group": "L",
+      "home_team": "England",
+      "away_team": "Croatia",
+      "status": "scheduled",
+      "actual_home_score": "",
+      "actual_away_score": "",
+      "predicted_result": "home_win",
+      "model_version": "wc2026-sota-v2.0",
+      "generated_at": "2026-06-16T16:29:28.682000+00:00",
+      "predicted_home_goals": "1.78",
+      "predicted_away_goals": "1.14",
+      "predicted_exact_score": "1-1",
+      "top_10_scorelines_json": "[{\"score\": \"1-1\", \"prob\": 0.1094}, {\"score\": \"2-1\", \"prob\": 0.0975}, {\"score\": \"1-0\", \"prob\": 0.0961}, {\"score\": \"2-0\", \"prob\": 0.0856}, {\"score\": \"1-2\", \"prob\": 0.0623}, {\"score\": \"0-1\", \"prob\": 0.0614}, {\"score\": \"3-1\", \"prob\": 0.0579}, {\"score\": \"2-2\", \"prob\": 0.0555}, {\"score\": \"0-0\", \"prob\": 0.0539}, {\"score\": \"3-0\", \"prob\": 0.0508}]",
+      "model_home_win_prob": "0.4986",
+      "model_draw_prob": "0.268",
+      "model_away_win_prob": "0.2335",
+      "market_home_win_prob": "",
+      "market_draw_prob": "",
+      "market_away_win_prob": "",
+      "final_home_win_prob": "0.4986",
+      "final_draw_prob": "0.268",
+      "final_away_win_prob": "0.2335",
+      "confidence": "0.4986",
+      "confidence_label": "medium",
+      "uncertainty_band": "0.0373",
+      "upset_risk": "0.5014",
+      "model_market_disagreement": "",
+      "data_quality_score": "0.6",
+      "home_flag": "🏴󠁧󠁢󠁥󠁮󠁧󠁿",
+      "away_flag": "🇭🇷",
+      "predicted_result_label": "Home Win",
+      "final_home_win_pct": 49.9,
+      "final_draw_pct": 26.8,
+      "final_away_win_pct": 23.4,
+      "model_home_win_pct": 49.9,
+      "model_draw_pct": 26.8,
+      "model_away_win_pct": 23.4,
+      "confidence_pct": 49.9,
+      "upset_risk_pct": 50.1,
+      "market_available": false,
+      "top_scorelines": [
+        {
+          "score": "1-1",
+          "prob": 10.9
+        },
+        {
+          "score": "2-1",
+          "prob": 9.8
+        },
+        {
+          "score": "1-0",
+          "prob": 9.6
+        },
+        {
+          "score": "2-0",
+          "prob": 8.6
+        },
+        {
+          "score": "1-2",
+          "prob": 6.2
+        },
+        {
+          "score": "0-1",
+          "prob": 6.1
+        },
+        {
+          "score": "3-1",
+          "prob": 5.8
+        },
+        {
+          "score": "2-2",
+          "prob": 5.5
+        },
+        {
+          "score": "0-0",
+          "prob": 5.4
+        },
+        {
+          "score": "3-0",
+          "prob": 5.1
+        }
+      ]
+    },
+    {
+      "match_id": "24",
+      "date": "2026-06-17",
+      "stage": "Group",
+      "group": "L",
+      "home_team": "Ghana",
+      "away_team": "Panama",
+      "status": "scheduled",
+      "actual_home_score": "",
+      "actual_away_score": "",
+      "predicted_result": "away_win",
+      "model_version": "wc2026-sota-v2.0",
+      "generated_at": "2026-06-16T16:29:28.682000+00:00",
+      "predicted_home_goals": "1.01",
+      "predicted_away_goals": "1.92",
+      "predicted_exact_score": "1-1",
+      "top_10_scorelines_json": "[{\"score\": \"1-1\", \"prob\": 0.1036}, {\"score\": \"0-1\", \"prob\": 0.1025}, {\"score\": \"1-2\", \"prob\": 0.0995}, {\"score\": \"0-2\", \"prob\": 0.0984}, {\"score\": \"1-3\", \"prob\": 0.0637}, {\"score\": \"0-3\", \"prob\": 0.063}, {\"score\": \"1-0\", \"prob\": 0.054}, {\"score\": \"0-0\", \"prob\": 0.0534}, {\"score\": \"2-1\", \"prob\": 0.0524}, {\"score\": \"2-2\", \"prob\": 0.0503}]",
+      "model_home_win_prob": "0.1175",
+      "model_draw_prob": "0.2334",
+      "model_away_win_prob": "0.6491",
+      "market_home_win_prob": "",
+      "market_draw_prob": "",
+      "market_away_win_prob": "",
+      "final_home_win_prob": "0.1175",
+      "final_draw_prob": "0.2334",
+      "final_away_win_prob": "0.6491",
+      "confidence": "0.6491",
+      "confidence_label": "high",
+      "uncertainty_band": "0.0207",
+      "upset_risk": "0.3509",
+      "model_market_disagreement": "",
+      "data_quality_score": "0.6",
+      "home_flag": "🇬🇭",
+      "away_flag": "🇵🇦",
+      "predicted_result_label": "Away Win",
+      "final_home_win_pct": 11.8,
+      "final_draw_pct": 23.3,
+      "final_away_win_pct": 64.9,
+      "model_home_win_pct": 11.8,
+      "model_draw_pct": 23.3,
+      "model_away_win_pct": 64.9,
+      "confidence_pct": 64.9,
+      "upset_risk_pct": 35.1,
+      "market_available": false,
+      "top_scorelines": [
+        {
+          "score": "1-1",
+          "prob": 10.4
+        },
+        {
+          "score": "0-1",
+          "prob": 10.2
+        },
+        {
+          "score": "1-2",
+          "prob": 10.0
+        },
+        {
+          "score": "0-2",
+          "prob": 9.8
+        },
+        {
+          "score": "1-3",
+          "prob": 6.4
+        },
+        {
+          "score": "0-3",
+          "prob": 6.3
+        },
+        {
+          "score": "1-0",
+          "prob": 5.4
+        },
+        {
+          "score": "0-0",
+          "prob": 5.3
+        },
+        {
+          "score": "2-1",
+          "prob": 5.2
+        },
+        {
+          "score": "2-2",
+          "prob": 5.0
+        }
+      ]
+    },
+    {
+      "match_id": "25",
+      "date": "2026-06-18",
+      "stage": "Group",
+      "group": "A",
+      "home_team": "Czech Republic",
+      "away_team": "South Africa",
+      "status": "scheduled",
+      "actual_home_score": "",
+      "actual_away_score": "",
+      "predicted_result": "home_win",
+      "model_version": "wc2026-sota-v2.0",
+      "generated_at": "2026-06-16T16:29:28.682000+00:00",
+      "predicted_home_goals": "1.7",
+      "predicted_away_goals": "1.07",
+      "predicted_exact_score": "1-1",
+      "top_10_scorelines_json": "[{\"score\": \"1-1\", \"prob\": 0.1142}, {\"score\": \"1-0\", \"prob\": 0.1072}, {\"score\": \"2-1\", \"prob\": 0.0969}, {\"score\": \"2-0\", \"prob\": 0.0909}, {\"score\": \"0-1\", \"prob\": 0.0674}, {\"score\": \"0-0\", \"prob\": 0.0632}, {\"score\": \"1-2\", \"prob\": 0.0609}, {\"score\": \"3-1\", \"prob\": 0.0548}, {\"score\": \"2-2\", \"prob\": 0.0516}, {\"score\": \"3-0\", \"prob\": 0.0514}]",
+      "model_home_win_prob": "0.5029",
+      "model_draw_prob": "0.2656",
+      "model_away_win_prob": "0.2315",
+      "market_home_win_prob": "",
+      "market_draw_prob": "",
+      "market_away_win_prob": "",
+      "final_home_win_prob": "0.5029",
+      "final_draw_prob": "0.2656",
+      "final_away_win_prob": "0.2315",
+      "confidence": "0.5029",
+      "confidence_label": "medium",
+      "uncertainty_band": "0.0561",
+      "upset_risk": "0.4971",
+      "model_market_disagreement": "",
+      "data_quality_score": "0.6",
+      "home_flag": "🇨🇿",
+      "away_flag": "🇿🇦",
+      "predicted_result_label": "Home Win",
+      "final_home_win_pct": 50.3,
+      "final_draw_pct": 26.6,
+      "final_away_win_pct": 23.2,
+      "model_home_win_pct": 50.3,
+      "model_draw_pct": 26.6,
+      "model_away_win_pct": 23.2,
+      "confidence_pct": 50.3,
+      "upset_risk_pct": 49.7,
+      "market_available": false,
+      "top_scorelines": [
+        {
+          "score": "1-1",
+          "prob": 11.4
+        },
+        {
+          "score": "1-0",
+          "prob": 10.7
+        },
+        {
+          "score": "2-1",
+          "prob": 9.7
+        },
+        {
+          "score": "2-0",
+          "prob": 9.1
+        },
+        {
+          "score": "0-1",
+          "prob": 6.7
+        },
+        {
+          "score": "0-0",
+          "prob": 6.3
+        },
+        {
+          "score": "1-2",
+          "prob": 6.1
+        },
+        {
+          "score": "3-1",
+          "prob": 5.5
+        },
+        {
+          "score": "2-2",
+          "prob": 5.2
+        },
+        {
+          "score": "3-0",
+          "prob": 5.1
+        }
+      ]
+    },
+    {
+      "match_id": "26",
+      "date": "2026-06-18",
+      "stage": "Group",
+      "group": "A",
+      "home_team": "Mexico",
+      "away_team": "South Korea",
+      "status": "scheduled",
+      "actual_home_score": "",
+      "actual_away_score": "",
+      "predicted_result": "home_win",
+      "model_version": "wc2026-sota-v2.0",
+      "generated_at": "2026-06-16T16:29:28.682000+00:00",
+      "predicted_home_goals": "1.76",
+      "predicted_away_goals": "0.9",
+      "predicted_exact_score": "1-0",
+      "top_10_scorelines_json": "[{\"score\": \"1-0\", \"prob\": 0.123}, {\"score\": \"1-1\", \"prob\": 0.111}, {\"score\": \"2-0\", \"prob\": 0.1081}, {\"score\": \"2-1\", \"prob\": 0.0975}, {\"score\": \"0-0\", \"prob\": 0.07}, {\"score\": \"3-0\", \"prob\": 0.0633}, {\"score\": \"0-1\", \"prob\": 0.0632}, {\"score\": \"3-1\", \"prob\": 0.0571}, {\"score\": \"1-2\", \"prob\": 0.0501}, {\"score\": \"2-2\", \"prob\": 0.044}]",
+      "model_home_win_prob": "0.559",
+      "model_draw_prob": "0.2653",
+      "model_away_win_prob": "0.1757",
+      "market_home_win_prob": "",
+      "market_draw_prob": "",
+      "market_away_win_prob": "",
+      "final_home_win_prob": "0.559",
+      "final_draw_prob": "0.2653",
+      "final_away_win_prob": "0.1757",
+      "confidence": "0.559",
+      "confidence_label": "medium",
+      "uncertainty_band": "0.0294",
+      "upset_risk": "0.441",
+      "model_market_disagreement": "",
+      "data_quality_score": "0.6",
+      "home_flag": "🇲🇽",
+      "away_flag": "🇰🇷",
+      "predicted_result_label": "Home Win",
+      "final_home_win_pct": 55.9,
+      "final_draw_pct": 26.5,
+      "final_away_win_pct": 17.6,
+      "model_home_win_pct": 55.9,
+      "model_draw_pct": 26.5,
+      "model_away_win_pct": 17.6,
+      "confidence_pct": 55.9,
+      "upset_risk_pct": 44.1,
+      "market_available": false,
+      "top_scorelines": [
+        {
+          "score": "1-0",
+          "prob": 12.3
+        },
+        {
+          "score": "1-1",
+          "prob": 11.1
+        },
+        {
+          "score": "2-0",
+          "prob": 10.8
+        },
+        {
+          "score": "2-1",
+          "prob": 9.8
+        },
+        {
+          "score": "0-0",
+          "prob": 7.0
+        },
+        {
+          "score": "3-0",
+          "prob": 6.3
+        },
+        {
+          "score": "0-1",
+          "prob": 6.3
+        },
+        {
+          "score": "3-1",
+          "prob": 5.7
+        },
+        {
+          "score": "1-2",
+          "prob": 5.0
+        },
+        {
+          "score": "2-2",
+          "prob": 4.4
+        }
+      ]
+    },
+    {
+      "match_id": "27",
+      "date": "2026-06-18",
+      "stage": "Group",
+      "group": "B",
+      "home_team": "Switzerland",
+      "away_team": "Bosnia and Herzegovina",
+      "status": "scheduled",
+      "actual_home_score": "",
+      "actual_away_score": "",
+      "predicted_result": "home_win",
+      "model_version": "wc2026-sota-v2.0",
+      "generated_at": "2026-06-16T16:29:28.682000+00:00",
+      "predicted_home_goals": "2.3",
+      "predicted_away_goals": "0.92",
+      "predicted_exact_score": "2-0",
+      "top_10_scorelines_json": "[{\"score\": \"2-0\", \"prob\": 0.106}, {\"score\": \"2-1\", \"prob\": 0.0975}, {\"score\": \"1-0\", \"prob\": 0.0921}, {\"score\": \"1-1\", \"prob\": 0.0847}, {\"score\": \"3-0\", \"prob\": 0.0813}, {\"score\": \"3-1\", \"prob\": 0.0748}, {\"score\": \"4-0\", \"prob\": 0.0468}, {\"score\": \"2-2\", \"prob\": 0.0448}, {\"score\": \"4-1\", \"prob\": 0.043}, {\"score\": \"0-0\", \"prob\": 0.04}]",
+      "model_home_win_prob": "0.6699",
+      "model_draw_prob": "0.2168",
+      "model_away_win_prob": "0.1133",
+      "market_home_win_prob": "",
+      "market_draw_prob": "",
+      "market_away_win_prob": "",
+      "final_home_win_prob": "0.6699",
+      "final_draw_prob": "0.2168",
+      "final_away_win_prob": "0.1133",
+      "confidence": "0.6699",
+      "confidence_label": "high",
+      "uncertainty_band": "0.0141",
+      "upset_risk": "0.3301",
+      "model_market_disagreement": "",
+      "data_quality_score": "0.6",
+      "home_flag": "🇨🇭",
+      "away_flag": "🇧🇦",
+      "predicted_result_label": "Home Win",
+      "final_home_win_pct": 67.0,
+      "final_draw_pct": 21.7,
+      "final_away_win_pct": 11.3,
+      "model_home_win_pct": 67.0,
+      "model_draw_pct": 21.7,
+      "model_away_win_pct": 11.3,
+      "confidence_pct": 67.0,
+      "upset_risk_pct": 33.0,
+      "market_available": false,
+      "top_scorelines": [
+        {
+          "score": "2-0",
+          "prob": 10.6
+        },
+        {
+          "score": "2-1",
+          "prob": 9.8
+        },
+        {
+          "score": "1-0",
+          "prob": 9.2
+        },
+        {
+          "score": "1-1",
+          "prob": 8.5
+        },
+        {
+          "score": "3-0",
+          "prob": 8.1
+        },
+        {
+          "score": "3-1",
+          "prob": 7.5
+        },
+        {
+          "score": "4-0",
+          "prob": 4.7
+        },
+        {
+          "score": "2-2",
+          "prob": 4.5
+        },
+        {
+          "score": "4-1",
+          "prob": 4.3
+        },
+        {
+          "score": "0-0",
+          "prob": 4.0
+        }
+      ]
+    },
+    {
+      "match_id": "28",
+      "date": "2026-06-18",
+      "stage": "Group",
+      "group": "B",
+      "home_team": "Canada",
+      "away_team": "Qatar",
+      "status": "scheduled",
+      "actual_home_score": "",
+      "actual_away_score": "",
+      "predicted_result": "home_win",
+      "model_version": "wc2026-sota-v2.0",
+      "generated_at": "2026-06-16T16:29:28.682000+00:00",
+      "predicted_home_goals": "2.33",
+      "predicted_away_goals": "0.56",
+      "predicted_exact_score": "2-0",
+      "top_10_scorelines_json": "[{\"score\": \"2-0\", \"prob\": 0.1508}, {\"score\": \"1-0\", \"prob\": 0.1292}, {\"score\": \"3-0\", \"prob\": 0.1173}, {\"score\": \"2-1\", \"prob\": 0.0848}, {\"score\": \"1-1\", \"prob\": 0.0727}, {\"score\": \"4-0\", \"prob\": 0.0685}, {\"score\": \"3-1\", \"prob\": 0.066}, {\"score\": \"0-0\", \"prob\": 0.0554}, {\"score\": \"4-1\", \"prob\": 0.0385}, {\"score\": \"5-0\", \"prob\": 0.032}]",
+      "model_home_win_prob": "0.7858",
+      "model_draw_prob": "0.1532",
+      "model_away_win_prob": "0.0611",
+      "market_home_win_prob": "",
+      "market_draw_prob": "",
+      "market_away_win_prob": "",
+      "final_home_win_prob": "0.7858",
+      "final_draw_prob": "0.1532",
+      "final_away_win_prob": "0.0611",
+      "confidence": "0.7858",
+      "confidence_label": "high",
+      "uncertainty_band": "0.0097",
+      "upset_risk": "0.2142",
+      "model_market_disagreement": "",
+      "data_quality_score": "0.6",
+      "home_flag": "🇨🇦",
+      "away_flag": "🇶🇦",
+      "predicted_result_label": "Home Win",
+      "final_home_win_pct": 78.6,
+      "final_draw_pct": 15.3,
+      "final_away_win_pct": 6.1,
+      "model_home_win_pct": 78.6,
+      "model_draw_pct": 15.3,
+      "model_away_win_pct": 6.1,
+      "confidence_pct": 78.6,
+      "upset_risk_pct": 21.4,
+      "market_available": false,
+      "top_scorelines": [
+        {
+          "score": "2-0",
+          "prob": 15.1
+        },
+        {
+          "score": "1-0",
+          "prob": 12.9
+        },
+        {
+          "score": "3-0",
+          "prob": 11.7
+        },
+        {
+          "score": "2-1",
+          "prob": 8.5
+        },
+        {
+          "score": "1-1",
+          "prob": 7.3
+        },
+        {
+          "score": "4-0",
+          "prob": 6.9
+        },
+        {
+          "score": "3-1",
+          "prob": 6.6
+        },
+        {
+          "score": "0-0",
+          "prob": 5.5
+        },
+        {
+          "score": "4-1",
+          "prob": 3.9
+        },
+        {
+          "score": "5-0",
+          "prob": 3.2
+        }
+      ]
+    },
+    {
+      "match_id": "29",
+      "date": "2026-06-19",
+      "stage": "Group",
+      "group": "D",
+      "home_team": "Turkey",
+      "away_team": "Paraguay",
+      "status": "scheduled",
+      "actual_home_score": "",
+      "actual_away_score": "",
+      "predicted_result": "away_win",
+      "model_version": "wc2026-sota-v2.0",
+      "generated_at": "2026-06-16T16:29:28.682000+00:00",
+      "predicted_home_goals": "1.6",
+      "predicted_away_goals": "1.43",
+      "predicted_exact_score": "1-1",
+      "top_10_scorelines_json": "[{\"score\": \"1-1\", \"prob\": 0.1106}, {\"score\": \"2-1\", \"prob\": 0.0885}, {\"score\": \"1-2\", \"prob\": 0.079}, {\"score\": \"1-0\", \"prob\": 0.0774}, {\"score\": \"0-1\", \"prob\": 0.0692}, {\"score\": \"2-2\", \"prob\": 0.0632}, {\"score\": \"2-0\", \"prob\": 0.0619}, {\"score\": \"0-2\", \"prob\": 0.0494}, {\"score\": \"0-0\", \"prob\": 0.0484}, {\"score\": \"3-1\", \"prob\": 0.0472}]",
+      "model_home_win_prob": "0.3549",
+      "model_draw_prob": "0.2704",
+      "model_away_win_prob": "0.3746",
+      "market_home_win_prob": "",
+      "market_draw_prob": "",
+      "market_away_win_prob": "",
+      "final_home_win_prob": "0.3549",
+      "final_draw_prob": "0.2704",
+      "final_away_win_prob": "0.3746",
+      "confidence": "0.3746",
+      "confidence_label": "low",
+      "uncertainty_band": "0.0215",
+      "upset_risk": "0.6451",
+      "model_market_disagreement": "",
+      "data_quality_score": "0.6",
+      "home_flag": "🇹🇷",
+      "away_flag": "🇵🇾",
+      "predicted_result_label": "Away Win",
+      "final_home_win_pct": 35.5,
+      "final_draw_pct": 27.0,
+      "final_away_win_pct": 37.5,
+      "model_home_win_pct": 35.5,
+      "model_draw_pct": 27.0,
+      "model_away_win_pct": 37.5,
+      "confidence_pct": 37.5,
+      "upset_risk_pct": 64.5,
+      "market_available": false,
+      "top_scorelines": [
+        {
+          "score": "1-1",
+          "prob": 11.1
+        },
+        {
+          "score": "2-1",
+          "prob": 8.8
+        },
+        {
+          "score": "1-2",
+          "prob": 7.9
+        },
+        {
+          "score": "1-0",
+          "prob": 7.7
+        },
+        {
+          "score": "0-1",
+          "prob": 6.9
+        },
+        {
+          "score": "2-2",
+          "prob": 6.3
+        },
+        {
+          "score": "2-0",
+          "prob": 6.2
+        },
+        {
+          "score": "0-2",
+          "prob": 4.9
+        },
+        {
+          "score": "0-0",
+          "prob": 4.8
+        },
+        {
+          "score": "3-1",
+          "prob": 4.7
+        }
+      ]
+    },
+    {
+      "match_id": "30",
+      "date": "2026-06-19",
+      "stage": "Group",
+      "group": "C",
+      "home_team": "Scotland",
+      "away_team": "Morocco",
+      "status": "scheduled",
+      "actual_home_score": "",
+      "actual_away_score": "",
+      "predicted_result": "away_win",
+      "model_version": "wc2026-sota-v2.0",
+      "generated_at": "2026-06-16T16:29:28.682000+00:00",
+      "predicted_home_goals": "1.09",
+      "predicted_away_goals": "1.46",
+      "predicted_exact_score": "1-1",
+      "top_10_scorelines_json": "[{\"score\": \"1-1\", \"prob\": 0.1243}, {\"score\": \"0-1\", \"prob\": 0.1141}, {\"score\": \"1-2\", \"prob\": 0.0907}, {\"score\": \"1-0\", \"prob\": 0.0852}, {\"score\": \"0-2\", \"prob\": 0.0833}, {\"score\": \"0-0\", \"prob\": 0.0782}, {\"score\": \"2-1\", \"prob\": 0.0677}, {\"score\": \"2-2\", \"prob\": 0.0494}, {\"score\": \"2-0\", \"prob\": 0.0464}, {\"score\": \"1-3\", \"prob\": 0.0441}]",
+      "model_home_win_prob": "0.2158",
+      "model_draw_prob": "0.2732",
+      "model_away_win_prob": "0.5109",
+      "market_home_win_prob": "",
+      "market_draw_prob": "",
+      "market_away_win_prob": "",
+      "final_home_win_prob": "0.2158",
+      "final_draw_prob": "0.2732",
+      "final_away_win_prob": "0.5109",
+      "confidence": "0.5109",
+      "confidence_label": "medium",
+      "uncertainty_band": "0.0286",
+      "upset_risk": "0.4891",
+      "model_market_disagreement": "",
+      "data_quality_score": "0.6",
+      "home_flag": "🏴󠁧󠁢󠁳󠁣󠁴󠁿",
+      "away_flag": "🇲🇦",
+      "predicted_result_label": "Away Win",
+      "final_home_win_pct": 21.6,
+      "final_draw_pct": 27.3,
+      "final_away_win_pct": 51.1,
+      "model_home_win_pct": 21.6,
+      "model_draw_pct": 27.3,
+      "model_away_win_pct": 51.1,
+      "confidence_pct": 51.1,
+      "upset_risk_pct": 48.9,
+      "market_available": false,
+      "top_scorelines": [
+        {
+          "score": "1-1",
+          "prob": 12.4
+        },
+        {
+          "score": "0-1",
+          "prob": 11.4
+        },
+        {
+          "score": "1-2",
+          "prob": 9.1
+        },
+        {
+          "score": "1-0",
+          "prob": 8.5
+        },
+        {
+          "score": "0-2",
+          "prob": 8.3
+        },
+        {
+          "score": "0-0",
+          "prob": 7.8
+        },
+        {
+          "score": "2-1",
+          "prob": 6.8
+        },
+        {
+          "score": "2-2",
+          "prob": 4.9
+        },
+        {
+          "score": "2-0",
+          "prob": 4.6
+        },
+        {
+          "score": "1-3",
+          "prob": 4.4
+        }
+      ]
+    },
+    {
+      "match_id": "31",
+      "date": "2026-06-19",
+      "stage": "Group",
+      "group": "C",
+      "home_team": "Brazil",
+      "away_team": "Haiti",
+      "status": "scheduled",
+      "actual_home_score": "",
+      "actual_away_score": "",
+      "predicted_result": "home_win",
+      "model_version": "wc2026-sota-v2.0",
+      "generated_at": "2026-06-16T16:29:28.682000+00:00",
+      "predicted_home_goals": "2.62",
+      "predicted_away_goals": "0.7",
+      "predicted_exact_score": "2-0",
+      "top_10_scorelines_json": "[{\"score\": \"2-0\", \"prob\": 0.1249}, {\"score\": \"3-0\", \"prob\": 0.1091}, {\"score\": \"1-0\", \"prob\": 0.0954}, {\"score\": \"2-1\", \"prob\": 0.0873}, {\"score\": \"3-1\", \"prob\": 0.0762}, {\"score\": \"4-0\", \"prob\": 0.0715}, {\"score\": \"1-1\", \"prob\": 0.0666}, {\"score\": \"4-1\", \"prob\": 0.0499}, {\"score\": \"5-0\", \"prob\": 0.0374}, {\"score\": \"0-0\", \"prob\": 0.0364}]",
+      "model_home_win_prob": "0.7858",
+      "model_draw_prob": "0.1532",
+      "model_away_win_prob": "0.0611",
+      "market_home_win_prob": "",
+      "market_draw_prob": "",
+      "market_away_win_prob": "",
+      "final_home_win_prob": "0.7858",
+      "final_draw_prob": "0.1532",
+      "final_away_win_prob": "0.0611",
+      "confidence": "0.7858",
+      "confidence_label": "high",
+      "uncertainty_band": "0.0427",
+      "upset_risk": "0.2142",
+      "model_market_disagreement": "",
+      "data_quality_score": "0.6",
+      "home_flag": "🇧🇷",
+      "away_flag": "🇭🇹",
+      "predicted_result_label": "Home Win",
+      "final_home_win_pct": 78.6,
+      "final_draw_pct": 15.3,
+      "final_away_win_pct": 6.1,
+      "model_home_win_pct": 78.6,
+      "model_draw_pct": 15.3,
+      "model_away_win_pct": 6.1,
+      "confidence_pct": 78.6,
+      "upset_risk_pct": 21.4,
+      "market_available": false,
+      "top_scorelines": [
+        {
+          "score": "2-0",
+          "prob": 12.5
+        },
+        {
+          "score": "3-0",
+          "prob": 10.9
+        },
+        {
+          "score": "1-0",
+          "prob": 9.5
+        },
+        {
+          "score": "2-1",
+          "prob": 8.7
+        },
+        {
+          "score": "3-1",
+          "prob": 7.6
+        },
+        {
+          "score": "4-0",
+          "prob": 7.1
+        },
+        {
+          "score": "1-1",
+          "prob": 6.7
+        },
+        {
+          "score": "4-1",
+          "prob": 5.0
+        },
+        {
+          "score": "5-0",
+          "prob": 3.7
+        },
+        {
+          "score": "0-0",
+          "prob": 3.6
+        }
+      ]
+    },
+    {
+      "match_id": "32",
+      "date": "2026-06-19",
+      "stage": "Group",
+      "group": "D",
+      "home_team": "United States",
+      "away_team": "Australia",
+      "status": "scheduled",
+      "actual_home_score": "",
+      "actual_away_score": "",
+      "predicted_result": "home_win",
+      "model_version": "wc2026-sota-v2.0",
+      "generated_at": "2026-06-16T16:29:28.682000+00:00",
+      "predicted_home_goals": "1.81",
+      "predicted_away_goals": "1.07",
+      "predicted_exact_score": "1-1",
+      "top_10_scorelines_json": "[{\"score\": \"1-1\", \"prob\": 0.1088}, {\"score\": \"1-0\", \"prob\": 0.1016}, {\"score\": \"2-1\", \"prob\": 0.0984}, {\"score\": \"2-0\", \"prob\": 0.0919}, {\"score\": \"0-1\", \"prob\": 0.0602}, {\"score\": \"3-1\", \"prob\": 0.0593}, {\"score\": \"1-2\", \"prob\": 0.0583}, {\"score\": \"0-0\", \"prob\": 0.0562}, {\"score\": \"3-0\", \"prob\": 0.0554}, {\"score\": \"2-2\", \"prob\": 0.0527}]",
+      "model_home_win_prob": "0.5029",
+      "model_draw_prob": "0.2656",
+      "model_away_win_prob": "0.2315",
+      "market_home_win_prob": "",
+      "market_draw_prob": "",
+      "market_away_win_prob": "",
+      "final_home_win_prob": "0.5029",
+      "final_draw_prob": "0.2656",
+      "final_away_win_prob": "0.2315",
+      "confidence": "0.5029",
+      "confidence_label": "medium",
+      "uncertainty_band": "0.0472",
+      "upset_risk": "0.7685",
+      "model_market_disagreement": "",
+      "data_quality_score": "0.6",
+      "home_flag": "🇺🇸",
+      "away_flag": "🇦🇺",
+      "predicted_result_label": "Home Win",
+      "final_home_win_pct": 50.3,
+      "final_draw_pct": 26.6,
+      "final_away_win_pct": 23.2,
+      "model_home_win_pct": 50.3,
+      "model_draw_pct": 26.6,
+      "model_away_win_pct": 23.2,
+      "confidence_pct": 50.3,
+      "upset_risk_pct": 76.8,
+      "market_available": false,
+      "top_scorelines": [
+        {
+          "score": "1-1",
+          "prob": 10.9
+        },
+        {
+          "score": "1-0",
+          "prob": 10.2
+        },
+        {
+          "score": "2-1",
+          "prob": 9.8
+        },
+        {
+          "score": "2-0",
+          "prob": 9.2
+        },
+        {
+          "score": "0-1",
+          "prob": 6.0
+        },
+        {
+          "score": "3-1",
+          "prob": 5.9
+        },
+        {
+          "score": "1-2",
+          "prob": 5.8
+        },
+        {
+          "score": "0-0",
+          "prob": 5.6
+        },
+        {
+          "score": "3-0",
+          "prob": 5.5
+        },
+        {
+          "score": "2-2",
+          "prob": 5.3
+        }
+      ]
+    },
+    {
+      "match_id": "33",
+      "date": "2026-06-20",
+      "stage": "Group",
+      "group": "F",
+      "home_team": "Netherlands",
+      "away_team": "Sweden",
+      "status": "scheduled",
+      "actual_home_score": "",
+      "actual_away_score": "",
+      "predicted_result": "home_win",
+      "model_version": "wc2026-sota-v2.0",
+      "generated_at": "2026-06-16T16:29:28.682000+00:00",
+      "predicted_home_goals": "3.05",
+      "predicted_away_goals": "1.15",
+      "predicted_exact_score": "3-1",
+      "top_10_scorelines_json": "[{\"score\": \"3-1\", \"prob\": 0.0827}, {\"score\": \"2-1\", \"prob\": 0.0813}, {\"score\": \"3-0\", \"prob\": 0.0721}, {\"score\": \"2-0\", \"prob\": 0.0709}, {\"score\": \"4-1\", \"prob\": 0.0631}, {\"score\": \"4-0\", \"prob\": 0.055}, {\"score\": \"1-1\", \"prob\": 0.0532}, {\"score\": \"3-2\", \"prob\": 0.0474}, {\"score\": \"2-2\", \"prob\": 0.0466}, {\"score\": \"1-0\", \"prob\": 0.0464}]",
+      "model_home_win_prob": "0.7761",
+      "model_draw_prob": "0.1513",
+      "model_away_win_prob": "0.0726",
+      "market_home_win_prob": "",
+      "market_draw_prob": "",
+      "market_away_win_prob": "",
+      "final_home_win_prob": "0.7761",
+      "final_draw_prob": "0.1513",
+      "final_away_win_prob": "0.0726",
+      "confidence": "0.7761",
+      "confidence_label": "high",
+      "uncertainty_band": "0.0273",
+      "upset_risk": "0.2239",
+      "model_market_disagreement": "",
+      "data_quality_score": "0.6",
+      "home_flag": "🇳🇱",
+      "away_flag": "🇸🇪",
+      "predicted_result_label": "Home Win",
+      "final_home_win_pct": 77.6,
+      "final_draw_pct": 15.1,
+      "final_away_win_pct": 7.3,
+      "model_home_win_pct": 77.6,
+      "model_draw_pct": 15.1,
+      "model_away_win_pct": 7.3,
+      "confidence_pct": 77.6,
+      "upset_risk_pct": 22.4,
+      "market_available": false,
+      "top_scorelines": [
+        {
+          "score": "3-1",
+          "prob": 8.3
+        },
+        {
+          "score": "2-1",
+          "prob": 8.1
+        },
+        {
+          "score": "3-0",
+          "prob": 7.2
+        },
+        {
+          "score": "2-0",
+          "prob": 7.1
+        },
+        {
+          "score": "4-1",
+          "prob": 6.3
+        },
+        {
+          "score": "4-0",
+          "prob": 5.5
+        },
+        {
+          "score": "1-1",
+          "prob": 5.3
+        },
+        {
+          "score": "3-2",
+          "prob": 4.7
+        },
+        {
+          "score": "2-2",
+          "prob": 4.7
+        },
+        {
+          "score": "1-0",
+          "prob": 4.6
+        }
+      ]
+    },
+    {
+      "match_id": "34",
+      "date": "2026-06-20",
+      "stage": "Group",
+      "group": "F",
+      "home_team": "Tunisia",
+      "away_team": "Japan",
+      "status": "scheduled",
+      "actual_home_score": "",
+      "actual_away_score": "",
+      "predicted_result": "away_win",
+      "model_version": "wc2026-sota-v2.0",
+      "generated_at": "2026-06-16T16:29:28.682000+00:00",
+      "predicted_home_goals": "0.94",
+      "predicted_away_goals": "2.43",
+      "predicted_exact_score": "0-2",
+      "top_10_scorelines_json": "[{\"score\": \"0-2\", \"prob\": 0.1023}, {\"score\": \"1-2\", \"prob\": 0.0958}, {\"score\": \"0-1\", \"prob\": 0.0843}, {\"score\": \"0-3\", \"prob\": 0.0827}, {\"score\": \"1-1\", \"prob\": 0.079}, {\"score\": \"1-3\", \"prob\": 0.0775}, {\"score\": \"0-4\", \"prob\": 0.0502}, {\"score\": \"1-4\", \"prob\": 0.047}, {\"score\": \"2-2\", \"prob\": 0.0449}, {\"score\": \"2-1\", \"prob\": 0.037}]",
+      "model_home_win_prob": "0.0908",
+      "model_draw_prob": "0.1542",
+      "model_away_win_prob": "0.755",
+      "market_home_win_prob": "",
+      "market_draw_prob": "",
+      "market_away_win_prob": "",
+      "final_home_win_prob": "0.0908",
+      "final_draw_prob": "0.1542",
+      "final_away_win_prob": "0.755",
+      "confidence": "0.755",
+      "confidence_label": "high",
+      "uncertainty_band": "0.0127",
+      "upset_risk": "0.245",
+      "model_market_disagreement": "",
+      "data_quality_score": "0.6",
+      "home_flag": "🇹🇳",
+      "away_flag": "🇯🇵",
+      "predicted_result_label": "Away Win",
+      "final_home_win_pct": 9.1,
+      "final_draw_pct": 15.4,
+      "final_away_win_pct": 75.5,
+      "model_home_win_pct": 9.1,
+      "model_draw_pct": 15.4,
+      "model_away_win_pct": 75.5,
+      "confidence_pct": 75.5,
+      "upset_risk_pct": 24.5,
+      "market_available": false,
+      "top_scorelines": [
+        {
+          "score": "0-2",
+          "prob": 10.2
+        },
+        {
+          "score": "1-2",
+          "prob": 9.6
+        },
+        {
+          "score": "0-1",
+          "prob": 8.4
+        },
+        {
+          "score": "0-3",
+          "prob": 8.3
+        },
+        {
+          "score": "1-1",
+          "prob": 7.9
+        },
+        {
+          "score": "1-3",
+          "prob": 7.8
+        },
+        {
+          "score": "0-4",
+          "prob": 5.0
+        },
+        {
+          "score": "1-4",
+          "prob": 4.7
+        },
+        {
+          "score": "2-2",
+          "prob": 4.5
+        },
+        {
+          "score": "2-1",
+          "prob": 3.7
+        }
+      ]
+    },
+    {
+      "match_id": "35",
+      "date": "2026-06-20",
+      "stage": "Group",
+      "group": "E",
+      "home_team": "Germany",
+      "away_team": "Ivory Coast",
+      "status": "scheduled",
+      "actual_home_score": "",
+      "actual_away_score": "",
+      "predicted_result": "home_win",
+      "model_version": "wc2026-sota-v2.0",
+      "generated_at": "2026-06-16T16:29:28.682000+00:00",
+      "predicted_home_goals": "2.19",
+      "predicted_away_goals": "0.99",
+      "predicted_exact_score": "2-0",
+      "top_10_scorelines_json": "[{\"score\": \"2-0\", \"prob\": 0.1003}, {\"score\": \"2-1\", \"prob\": 0.0989}, {\"score\": \"1-0\", \"prob\": 0.0918}, {\"score\": \"1-1\", \"prob\": 0.0905}, {\"score\": \"3-0\", \"prob\": 0.0732}, {\"score\": \"3-1\", \"prob\": 0.0721}, {\"score\": \"2-2\", \"prob\": 0.0488}, {\"score\": \"1-2\", \"prob\": 0.0446}, {\"score\": \"0-0\", \"prob\": 0.042}, {\"score\": \"0-1\", \"prob\": 0.0414}]",
+      "model_home_win_prob": "0.6177",
+      "model_draw_prob": "0.2304",
+      "model_away_win_prob": "0.1519",
+      "market_home_win_prob": "",
+      "market_draw_prob": "",
+      "market_away_win_prob": "",
+      "final_home_win_prob": "0.6177",
+      "final_draw_prob": "0.2304",
+      "final_away_win_prob": "0.1519",
+      "confidence": "0.6177",
+      "confidence_label": "high",
+      "uncertainty_band": "0.0327",
+      "upset_risk": "0.3823",
+      "model_market_disagreement": "",
+      "data_quality_score": "0.6",
+      "home_flag": "🇩🇪",
+      "away_flag": "🇨🇮",
+      "predicted_result_label": "Home Win",
+      "final_home_win_pct": 61.8,
+      "final_draw_pct": 23.0,
+      "final_away_win_pct": 15.2,
+      "model_home_win_pct": 61.8,
+      "model_draw_pct": 23.0,
+      "model_away_win_pct": 15.2,
+      "confidence_pct": 61.8,
+      "upset_risk_pct": 38.2,
+      "market_available": false,
+      "top_scorelines": [
+        {
+          "score": "2-0",
+          "prob": 10.0
+        },
+        {
+          "score": "2-1",
+          "prob": 9.9
+        },
+        {
+          "score": "1-0",
+          "prob": 9.2
+        },
+        {
+          "score": "1-1",
+          "prob": 9.0
+        },
+        {
+          "score": "3-0",
+          "prob": 7.3
+        },
+        {
+          "score": "3-1",
+          "prob": 7.2
+        },
+        {
+          "score": "2-2",
+          "prob": 4.9
+        },
+        {
+          "score": "1-2",
+          "prob": 4.5
+        },
+        {
+          "score": "0-0",
+          "prob": 4.2
+        },
+        {
+          "score": "0-1",
+          "prob": 4.1
+        }
+      ]
+    },
+    {
+      "match_id": "36",
+      "date": "2026-06-20",
+      "stage": "Group",
+      "group": "E",
+      "home_team": "Ecuador",
+      "away_team": "Curaçao",
+      "status": "scheduled",
+      "actual_home_score": "",
+      "actual_away_score": "",
+      "predicted_result": "home_win",
+      "model_version": "wc2026-sota-v2.0",
+      "generated_at": "2026-06-16T16:29:28.682000+00:00",
+      "predicted_home_goals": "2.08",
+      "predicted_away_goals": "0.51",
+      "predicted_exact_score": "2-0",
+      "top_10_scorelines_json": "[{\"score\": \"2-0\", \"prob\": 0.1624}, {\"score\": \"1-0\", \"prob\": 0.1565}, {\"score\": \"3-0\", \"prob\": 0.1123}, {\"score\": \"2-1\", \"prob\": 0.083}, {\"score\": \"1-1\", \"prob\": 0.08}, {\"score\": \"0-0\", \"prob\": 0.0754}, {\"score\": \"4-0\", \"prob\": 0.0583}, {\"score\": \"3-1\", \"prob\": 0.0574}, {\"score\": \"0-1\", \"prob\": 0.0385}, {\"score\": \"4-1\", \"prob\": 0.0298}]",
+      "model_home_win_prob": "0.7858",
+      "model_draw_prob": "0.1532",
+      "model_away_win_prob": "0.0611",
+      "market_home_win_prob": "",
+      "market_draw_prob": "",
+      "market_away_win_prob": "",
+      "final_home_win_prob": "0.7858",
+      "final_draw_prob": "0.1532",
+      "final_away_win_prob": "0.0611",
+      "confidence": "0.7858",
+      "confidence_label": "high",
+      "uncertainty_band": "0.0691",
+      "upset_risk": "0.2142",
+      "model_market_disagreement": "",
+      "data_quality_score": "0.6",
+      "home_flag": "🇪🇨",
+      "away_flag": "",
+      "predicted_result_label": "Home Win",
+      "final_home_win_pct": 78.6,
+      "final_draw_pct": 15.3,
+      "final_away_win_pct": 6.1,
+      "model_home_win_pct": 78.6,
+      "model_draw_pct": 15.3,
+      "model_away_win_pct": 6.1,
+      "confidence_pct": 78.6,
+      "upset_risk_pct": 21.4,
+      "market_available": false,
+      "top_scorelines": [
+        {
+          "score": "2-0",
+          "prob": 16.2
+        },
+        {
+          "score": "1-0",
+          "prob": 15.7
+        },
+        {
+          "score": "3-0",
+          "prob": 11.2
+        },
+        {
+          "score": "2-1",
+          "prob": 8.3
+        },
+        {
+          "score": "1-1",
+          "prob": 8.0
+        },
+        {
+          "score": "0-0",
+          "prob": 7.5
+        },
+        {
+          "score": "4-0",
+          "prob": 5.8
+        },
+        {
+          "score": "3-1",
+          "prob": 5.7
+        },
+        {
+          "score": "0-1",
+          "prob": 3.9
+        },
+        {
+          "score": "4-1",
+          "prob": 3.0
+        }
+      ]
+    },
+    {
+      "match_id": "37",
+      "date": "2026-06-21",
+      "stage": "Group",
+      "group": "G",
+      "home_team": "Belgium",
+      "away_team": "Iran",
+      "status": "scheduled",
+      "actual_home_score": "",
+      "actual_away_score": "",
+      "predicted_result": "home_win",
+      "model_version": "wc2026-sota-v2.0",
+      "generated_at": "2026-06-16T16:29:28.682000+00:00",
+      "predicted_home_goals": "1.7",
+      "predicted_away_goals": "1.33",
+      "predicted_exact_score": "1-1",
+      "top_10_scorelines_json": "[{\"score\": \"1-1\", \"prob\": 0.1091}, {\"score\": \"2-1\", \"prob\": 0.093}, {\"score\": \"1-0\", \"prob\": 0.0821}, {\"score\": \"1-2\", \"prob\": 0.0725}, {\"score\": \"2-0\", \"prob\": 0.07}, {\"score\": \"0-1\", \"prob\": 0.064}, {\"score\": \"2-2\", \"prob\": 0.0618}, {\"score\": \"3-1\", \"prob\": 0.0529}, {\"score\": \"0-0\", \"prob\": 0.0482}, {\"score\": \"0-2\", \"prob\": 0.0425}]",
+      "model_home_win_prob": "0.4011",
+      "model_draw_prob": "0.2564",
+      "model_away_win_prob": "0.3425",
+      "market_home_win_prob": "",
+      "market_draw_prob": "",
+      "market_away_win_prob": "",
+      "final_home_win_prob": "0.4011",
+      "final_draw_prob": "0.2564",
+      "final_away_win_prob": "0.3425",
+      "confidence": "0.4011",
+      "confidence_label": "low",
+      "uncertainty_band": "0.0148",
+      "upset_risk": "0.5989",
+      "model_market_disagreement": "",
+      "data_quality_score": "0.6",
+      "home_flag": "🇧🇪",
+      "away_flag": "🇮🇷",
+      "predicted_result_label": "Home Win",
+      "final_home_win_pct": 40.1,
+      "final_draw_pct": 25.6,
+      "final_away_win_pct": 34.2,
+      "model_home_win_pct": 40.1,
+      "model_draw_pct": 25.6,
+      "model_away_win_pct": 34.2,
+      "confidence_pct": 40.1,
+      "upset_risk_pct": 59.9,
+      "market_available": false,
+      "top_scorelines": [
+        {
+          "score": "1-1",
+          "prob": 10.9
+        },
+        {
+          "score": "2-1",
+          "prob": 9.3
+        },
+        {
+          "score": "1-0",
+          "prob": 8.2
+        },
+        {
+          "score": "1-2",
+          "prob": 7.2
+        },
+        {
+          "score": "2-0",
+          "prob": 7.0
+        },
+        {
+          "score": "0-1",
+          "prob": 6.4
+        },
+        {
+          "score": "2-2",
+          "prob": 6.2
+        },
+        {
+          "score": "3-1",
+          "prob": 5.3
+        },
+        {
+          "score": "0-0",
+          "prob": 4.8
+        },
+        {
+          "score": "0-2",
+          "prob": 4.2
+        }
+      ]
+    },
+    {
+      "match_id": "38",
+      "date": "2026-06-21",
+      "stage": "Group",
+      "group": "G",
+      "home_team": "New Zealand",
+      "away_team": "Egypt",
+      "status": "scheduled",
+      "actual_home_score": "",
+      "actual_away_score": "",
+      "predicted_result": "away_win",
+      "model_version": "wc2026-sota-v2.0",
+      "generated_at": "2026-06-16T16:29:28.682000+00:00",
+      "predicted_home_goals": "1.29",
+      "predicted_away_goals": "1.25",
+      "predicted_exact_score": "1-1",
+      "top_10_scorelines_json": "[{\"score\": \"1-1\", \"prob\": 0.1272}, {\"score\": \"1-0\", \"prob\": 0.102}, {\"score\": \"0-1\", \"prob\": 0.0986}, {\"score\": \"2-1\", \"prob\": 0.0821}, {\"score\": \"1-2\", \"prob\": 0.0794}, {\"score\": \"0-0\", \"prob\": 0.079}, {\"score\": \"2-0\", \"prob\": 0.0658}, {\"score\": \"0-2\", \"prob\": 0.0615}, {\"score\": \"2-2\", \"prob\": 0.0512}, {\"score\": \"3-1\", \"prob\": 0.0353}]",
+      "model_home_win_prob": "0.3496",
+      "model_draw_prob": "0.2947",
+      "model_away_win_prob": "0.3557",
+      "market_home_win_prob": "",
+      "market_draw_prob": "",
+      "market_away_win_prob": "",
+      "final_home_win_prob": "0.3496",
+      "final_draw_prob": "0.2947",
+      "final_away_win_prob": "0.3557",
+      "confidence": "0.3557",
+      "confidence_label": "low",
+      "uncertainty_band": "0.0453",
+      "upset_risk": "0.6504",
+      "model_market_disagreement": "",
+      "data_quality_score": "0.6",
+      "home_flag": "🇳🇿",
+      "away_flag": "🇪🇬",
+      "predicted_result_label": "Away Win",
+      "final_home_win_pct": 35.0,
+      "final_draw_pct": 29.5,
+      "final_away_win_pct": 35.6,
+      "model_home_win_pct": 35.0,
+      "model_draw_pct": 29.5,
+      "model_away_win_pct": 35.6,
+      "confidence_pct": 35.6,
+      "upset_risk_pct": 65.0,
+      "market_available": false,
+      "top_scorelines": [
+        {
+          "score": "1-1",
+          "prob": 12.7
+        },
+        {
+          "score": "1-0",
+          "prob": 10.2
+        },
+        {
+          "score": "0-1",
+          "prob": 9.9
+        },
+        {
+          "score": "2-1",
+          "prob": 8.2
+        },
+        {
+          "score": "1-2",
+          "prob": 7.9
+        },
+        {
+          "score": "0-0",
+          "prob": 7.9
+        },
+        {
+          "score": "2-0",
+          "prob": 6.6
+        },
+        {
+          "score": "0-2",
+          "prob": 6.2
+        },
+        {
+          "score": "2-2",
+          "prob": 5.1
+        },
+        {
+          "score": "3-1",
+          "prob": 3.5
+        }
+      ]
+    },
+    {
+      "match_id": "39",
+      "date": "2026-06-21",
+      "stage": "Group",
+      "group": "H",
+      "home_team": "Spain",
+      "away_team": "Saudi Arabia",
+      "status": "scheduled",
+      "actual_home_score": "",
+      "actual_away_score": "",
+      "predicted_result": "home_win",
+      "model_version": "wc2026-sota-v2.0",
+      "generated_at": "2026-06-16T16:29:28.682000+00:00",
+      "predicted_home_goals": "2.82",
+      "predicted_away_goals": "0.67",
+      "predicted_exact_score": "2-0",
+      "top_10_scorelines_json": "[{\"score\": \"2-0\", \"prob\": 0.1227}, {\"score\": \"3-0\", \"prob\": 0.1154}, {\"score\": \"1-0\", \"prob\": 0.0869}, {\"score\": \"2-1\", \"prob\": 0.0818}, {\"score\": \"4-0\", \"prob\": 0.0814}, {\"score\": \"3-1\", \"prob\": 0.0769}, {\"score\": \"1-1\", \"prob\": 0.0579}, {\"score\": \"4-1\", \"prob\": 0.0543}, {\"score\": \"5-0\", \"prob\": 0.0459}, {\"score\": \"0-0\", \"prob\": 0.0308}]",
+      "model_home_win_prob": "0.8459",
+      "model_draw_prob": "0.1147",
+      "model_away_win_prob": "0.0394",
+      "market_home_win_prob": "",
+      "market_draw_prob": "",
+      "market_away_win_prob": "",
+      "final_home_win_prob": "0.8459",
+      "final_draw_prob": "0.1147",
+      "final_away_win_prob": "0.0394",
+      "confidence": "0.8459",
+      "confidence_label": "high",
+      "uncertainty_band": "0.05",
+      "upset_risk": "0.1541",
+      "model_market_disagreement": "",
+      "data_quality_score": "0.6",
+      "home_flag": "🇪🇸",
+      "away_flag": "🇸🇦",
+      "predicted_result_label": "Home Win",
+      "final_home_win_pct": 84.6,
+      "final_draw_pct": 11.5,
+      "final_away_win_pct": 3.9,
+      "model_home_win_pct": 84.6,
+      "model_draw_pct": 11.5,
+      "model_away_win_pct": 3.9,
+      "confidence_pct": 84.6,
+      "upset_risk_pct": 15.4,
+      "market_available": false,
+      "top_scorelines": [
+        {
+          "score": "2-0",
+          "prob": 12.3
+        },
+        {
+          "score": "3-0",
+          "prob": 11.5
+        },
+        {
+          "score": "1-0",
+          "prob": 8.7
+        },
+        {
+          "score": "2-1",
+          "prob": 8.2
+        },
+        {
+          "score": "4-0",
+          "prob": 8.1
+        },
+        {
+          "score": "3-1",
+          "prob": 7.7
+        },
+        {
+          "score": "1-1",
+          "prob": 5.8
+        },
+        {
+          "score": "4-1",
+          "prob": 5.4
+        },
+        {
+          "score": "5-0",
+          "prob": 4.6
+        },
+        {
+          "score": "0-0",
+          "prob": 3.1
+        }
+      ]
+    },
+    {
+      "match_id": "40",
+      "date": "2026-06-21",
+      "stage": "Group",
+      "group": "H",
+      "home_team": "Uruguay",
+      "away_team": "Cape Verde",
+      "status": "scheduled",
+      "actual_home_score": "",
+      "actual_away_score": "",
+      "predicted_result": "home_win",
+      "model_version": "wc2026-sota-v2.0",
+      "generated_at": "2026-06-16T16:29:28.682000+00:00",
+      "predicted_home_goals": "1.38",
+      "predicted_away_goals": "0.68",
+      "predicted_exact_score": "1-0",
+      "top_10_scorelines_json": "[{\"score\": \"1-0\", \"prob\": 0.1759}, {\"score\": \"0-0\", \"prob\": 0.127}, {\"score\": \"2-0\", \"prob\": 0.1218}, {\"score\": \"1-1\", \"prob\": 0.1194}, {\"score\": \"0-1\", \"prob\": 0.0862}, {\"score\": \"2-1\", \"prob\": 0.0827}, {\"score\": \"3-0\", \"prob\": 0.0562}, {\"score\": \"1-2\", \"prob\": 0.0405}, {\"score\": \"3-1\", \"prob\": 0.0382}, {\"score\": \"0-2\", \"prob\": 0.0292}]",
+      "model_home_win_prob": "0.5657",
+      "model_draw_prob": "0.2634",
+      "model_away_win_prob": "0.1709",
+      "market_home_win_prob": "",
+      "market_draw_prob": "",
+      "market_away_win_prob": "",
+      "final_home_win_prob": "0.5657",
+      "final_draw_prob": "0.2634",
+      "final_away_win_prob": "0.1709",
+      "confidence": "0.5657",
+      "confidence_label": "medium",
+      "uncertainty_band": "0.034",
+      "upset_risk": "0.4343",
+      "model_market_disagreement": "",
+      "data_quality_score": "0.6",
+      "home_flag": "🇺🇾",
+      "away_flag": "🇨🇻",
+      "predicted_result_label": "Home Win",
+      "final_home_win_pct": 56.6,
+      "final_draw_pct": 26.3,
+      "final_away_win_pct": 17.1,
+      "model_home_win_pct": 56.6,
+      "model_draw_pct": 26.3,
+      "model_away_win_pct": 17.1,
+      "confidence_pct": 56.6,
+      "upset_risk_pct": 43.4,
+      "market_available": false,
+      "top_scorelines": [
+        {
+          "score": "1-0",
+          "prob": 17.6
+        },
+        {
+          "score": "0-0",
+          "prob": 12.7
+        },
+        {
+          "score": "2-0",
+          "prob": 12.2
+        },
+        {
+          "score": "1-1",
+          "prob": 11.9
+        },
+        {
+          "score": "0-1",
+          "prob": 8.6
+        },
+        {
+          "score": "2-1",
+          "prob": 8.3
+        },
+        {
+          "score": "3-0",
+          "prob": 5.6
+        },
+        {
+          "score": "1-2",
+          "prob": 4.0
+        },
+        {
+          "score": "3-1",
+          "prob": 3.8
+        },
+        {
+          "score": "0-2",
+          "prob": 2.9
+        }
+      ]
+    },
+    {
+      "match_id": "41",
+      "date": "2026-06-22",
+      "stage": "Group",
+      "group": "I",
+      "home_team": "France",
+      "away_team": "Iraq",
+      "status": "scheduled",
+      "actual_home_score": "",
+      "actual_away_score": "",
+      "predicted_result": "home_win",
+      "model_version": "wc2026-sota-v2.0",
+      "generated_at": "2026-06-16T16:29:28.682000+00:00",
+      "predicted_home_goals": "2.51",
+      "predicted_away_goals": "0.68",
+      "predicted_exact_score": "2-0",
+      "top_10_scorelines_json": "[{\"score\": \"2-0\", \"prob\": 0.1298}, {\"score\": \"3-0\", \"prob\": 0.1087}, {\"score\": \"1-0\", \"prob\": 0.1033}, {\"score\": \"2-1\", \"prob\": 0.0887}, {\"score\": \"3-1\", \"prob\": 0.0743}, {\"score\": \"1-1\", \"prob\": 0.0706}, {\"score\": \"4-0\", \"prob\": 0.0683}, {\"score\": \"4-1\", \"prob\": 0.0466}, {\"score\": \"0-0\", \"prob\": 0.0411}, {\"score\": \"5-0\", \"prob\": 0.0343}]",
+      "model_home_win_prob": "0.7858",
+      "model_draw_prob": "0.1532",
+      "model_away_win_prob": "0.0611",
+      "market_home_win_prob": "",
+      "market_draw_prob": "",
+      "market_away_win_prob": "",
+      "final_home_win_prob": "0.7858",
+      "final_draw_prob": "0.1532",
+      "final_away_win_prob": "0.0611",
+      "confidence": "0.7858",
+      "confidence_label": "high",
+      "uncertainty_band": "0.0483",
+      "upset_risk": "0.2142",
+      "model_market_disagreement": "",
+      "data_quality_score": "0.6",
+      "home_flag": "🇫🇷",
+      "away_flag": "🇮🇶",
+      "predicted_result_label": "Home Win",
+      "final_home_win_pct": 78.6,
+      "final_draw_pct": 15.3,
+      "final_away_win_pct": 6.1,
+      "model_home_win_pct": 78.6,
+      "model_draw_pct": 15.3,
+      "model_away_win_pct": 6.1,
+      "confidence_pct": 78.6,
+      "upset_risk_pct": 21.4,
+      "market_available": false,
+      "top_scorelines": [
+        {
+          "score": "2-0",
+          "prob": 13.0
+        },
+        {
+          "score": "3-0",
+          "prob": 10.9
+        },
+        {
+          "score": "1-0",
+          "prob": 10.3
+        },
+        {
+          "score": "2-1",
+          "prob": 8.9
+        },
+        {
+          "score": "3-1",
+          "prob": 7.4
+        },
+        {
+          "score": "1-1",
+          "prob": 7.1
+        },
+        {
+          "score": "4-0",
+          "prob": 6.8
+        },
+        {
+          "score": "4-1",
+          "prob": 4.7
+        },
+        {
+          "score": "0-0",
+          "prob": 4.1
+        },
+        {
+          "score": "5-0",
+          "prob": 3.4
+        }
+      ]
+    },
+    {
+      "match_id": "42",
+      "date": "2026-06-22",
+      "stage": "Group",
+      "group": "I",
+      "home_team": "Norway",
+      "away_team": "Senegal",
+      "status": "scheduled",
+      "actual_home_score": "",
+      "actual_away_score": "",
+      "predicted_result": "home_win",
+      "model_version": "wc2026-sota-v2.0",
+      "generated_at": "2026-06-16T16:29:28.682000+00:00",
+      "predicted_home_goals": "1.96",
+      "predicted_away_goals": "1.59",
+      "predicted_exact_score": "1-1",
+      "top_10_scorelines_json": "[{\"score\": \"1-1\", \"prob\": 0.0896}, {\"score\": \"2-1\", \"prob\": 0.0878}, {\"score\": \"1-2\", \"prob\": 0.0713}, {\"score\": \"2-2\", \"prob\": 0.0698}, {\"score\": \"3-1\", \"prob\": 0.0574}, {\"score\": \"1-0\", \"prob\": 0.0564}, {\"score\": \"2-0\", \"prob\": 0.0552}, {\"score\": \"0-1\", \"prob\": 0.0457}, {\"score\": \"3-2\", \"prob\": 0.0456}, {\"score\": \"1-3\", \"prob\": 0.0378}]",
+      "model_home_win_prob": "0.4907",
+      "model_draw_prob": "0.2365",
+      "model_away_win_prob": "0.2728",
+      "market_home_win_prob": "",
+      "market_draw_prob": "",
+      "market_away_win_prob": "",
+      "final_home_win_prob": "0.4907",
+      "final_draw_prob": "0.2365",
+      "final_away_win_prob": "0.2728",
+      "confidence": "0.4907",
+      "confidence_label": "medium",
+      "uncertainty_band": "0.0093",
+      "upset_risk": "0.5093",
+      "model_market_disagreement": "",
+      "data_quality_score": "0.6",
+      "home_flag": "🇳🇴",
+      "away_flag": "🇸🇳",
+      "predicted_result_label": "Home Win",
+      "final_home_win_pct": 49.1,
+      "final_draw_pct": 23.6,
+      "final_away_win_pct": 27.3,
+      "model_home_win_pct": 49.1,
+      "model_draw_pct": 23.6,
+      "model_away_win_pct": 27.3,
+      "confidence_pct": 49.1,
+      "upset_risk_pct": 50.9,
+      "market_available": false,
+      "top_scorelines": [
+        {
+          "score": "1-1",
+          "prob": 9.0
+        },
+        {
+          "score": "2-1",
+          "prob": 8.8
+        },
+        {
+          "score": "1-2",
+          "prob": 7.1
+        },
+        {
+          "score": "2-2",
+          "prob": 7.0
+        },
+        {
+          "score": "3-1",
+          "prob": 5.7
+        },
+        {
+          "score": "1-0",
+          "prob": 5.6
+        },
+        {
+          "score": "2-0",
+          "prob": 5.5
+        },
+        {
+          "score": "0-1",
+          "prob": 4.6
+        },
+        {
+          "score": "3-2",
+          "prob": 4.6
+        },
+        {
+          "score": "1-3",
+          "prob": 3.8
+        }
+      ]
+    },
+    {
+      "match_id": "43",
+      "date": "2026-06-22",
+      "stage": "Group",
+      "group": "J",
+      "home_team": "Argentina",
+      "away_team": "Austria",
+      "status": "scheduled",
+      "actual_home_score": "",
+      "actual_away_score": "",
+      "predicted_result": "home_win",
+      "model_version": "wc2026-sota-v2.0",
+      "generated_at": "2026-06-16T16:29:28.682000+00:00",
+      "predicted_home_goals": "2.02",
+      "predicted_away_goals": "0.87",
+      "predicted_exact_score": "2-0",
+      "top_10_scorelines_json": "[{\"score\": \"2-0\", \"prob\": 0.1131}, {\"score\": \"1-0\", \"prob\": 0.112}, {\"score\": \"2-1\", \"prob\": 0.0988}, {\"score\": \"1-1\", \"prob\": 0.0978}, {\"score\": \"3-0\", \"prob\": 0.0762}, {\"score\": \"3-1\", \"prob\": 0.0666}, {\"score\": \"0-0\", \"prob\": 0.0554}, {\"score\": \"0-1\", \"prob\": 0.0484}, {\"score\": \"2-2\", \"prob\": 0.0431}, {\"score\": \"1-2\", \"prob\": 0.0427}]",
+      "model_home_win_prob": "0.6406",
+      "model_draw_prob": "0.243",
+      "model_away_win_prob": "0.1164",
+      "market_home_win_prob": "",
+      "market_draw_prob": "",
+      "market_away_win_prob": "",
+      "final_home_win_prob": "0.6406",
+      "final_draw_prob": "0.243",
+      "final_away_win_prob": "0.1164",
+      "confidence": "0.6406",
+      "confidence_label": "high",
+      "uncertainty_band": "0.0387",
+      "upset_risk": "0.3594",
+      "model_market_disagreement": "",
+      "data_quality_score": "0.6",
+      "home_flag": "🇦🇷",
+      "away_flag": "🇦🇹",
+      "predicted_result_label": "Home Win",
+      "final_home_win_pct": 64.1,
+      "final_draw_pct": 24.3,
+      "final_away_win_pct": 11.6,
+      "model_home_win_pct": 64.1,
+      "model_draw_pct": 24.3,
+      "model_away_win_pct": 11.6,
+      "confidence_pct": 64.1,
+      "upset_risk_pct": 35.9,
+      "market_available": false,
+      "top_scorelines": [
+        {
+          "score": "2-0",
+          "prob": 11.3
+        },
+        {
+          "score": "1-0",
+          "prob": 11.2
+        },
+        {
+          "score": "2-1",
+          "prob": 9.9
+        },
+        {
+          "score": "1-1",
+          "prob": 9.8
+        },
+        {
+          "score": "3-0",
+          "prob": 7.6
+        },
+        {
+          "score": "3-1",
+          "prob": 6.7
+        },
+        {
+          "score": "0-0",
+          "prob": 5.5
+        },
+        {
+          "score": "0-1",
+          "prob": 4.8
+        },
+        {
+          "score": "2-2",
+          "prob": 4.3
+        },
+        {
+          "score": "1-2",
+          "prob": 4.3
+        }
+      ]
+    },
+    {
+      "match_id": "44",
+      "date": "2026-06-22",
+      "stage": "Group",
+      "group": "J",
+      "home_team": "Jordan",
+      "away_team": "Algeria",
+      "status": "scheduled",
+      "actual_home_score": "",
+      "actual_away_score": "",
+      "predicted_result": "away_win",
+      "model_version": "wc2026-sota-v2.0",
+      "generated_at": "2026-06-16T16:29:28.682000+00:00",
+      "predicted_home_goals": "1.39",
+      "predicted_away_goals": "1.81",
+      "predicted_exact_score": "1-1",
+      "top_10_scorelines_json": "[{\"score\": \"1-1\", \"prob\": 0.1028}, {\"score\": \"1-2\", \"prob\": 0.0928}, {\"score\": \"0-1\", \"prob\": 0.0739}, {\"score\": \"2-1\", \"prob\": 0.0715}, {\"score\": \"0-2\", \"prob\": 0.0667}, {\"score\": \"2-2\", \"prob\": 0.0646}, {\"score\": \"1-0\", \"prob\": 0.0569}, {\"score\": \"1-3\", \"prob\": 0.0558}, {\"score\": \"0-0\", \"prob\": 0.0409}, {\"score\": \"0-3\", \"prob\": 0.0401}]",
+      "model_home_win_prob": "0.2599",
+      "model_draw_prob": "0.2874",
+      "model_away_win_prob": "0.4528",
+      "market_home_win_prob": "",
+      "market_draw_prob": "",
+      "market_away_win_prob": "",
+      "final_home_win_prob": "0.2599",
+      "final_draw_prob": "0.2874",
+      "final_away_win_prob": "0.4528",
+      "confidence": "0.4528",
+      "confidence_label": "medium",
+      "uncertainty_band": "0.0197",
+      "upset_risk": "0.5472",
+      "model_market_disagreement": "",
+      "data_quality_score": "0.6",
+      "home_flag": "🇯🇴",
+      "away_flag": "🇩🇿",
+      "predicted_result_label": "Away Win",
+      "final_home_win_pct": 26.0,
+      "final_draw_pct": 28.7,
+      "final_away_win_pct": 45.3,
+      "model_home_win_pct": 26.0,
+      "model_draw_pct": 28.7,
+      "model_away_win_pct": 45.3,
+      "confidence_pct": 45.3,
+      "upset_risk_pct": 54.7,
+      "market_available": false,
+      "top_scorelines": [
+        {
+          "score": "1-1",
+          "prob": 10.3
+        },
+        {
+          "score": "1-2",
+          "prob": 9.3
+        },
+        {
+          "score": "0-1",
+          "prob": 7.4
+        },
+        {
+          "score": "2-1",
+          "prob": 7.1
+        },
+        {
+          "score": "0-2",
+          "prob": 6.7
+        },
+        {
+          "score": "2-2",
+          "prob": 6.5
+        },
+        {
+          "score": "1-0",
+          "prob": 5.7
+        },
+        {
+          "score": "1-3",
+          "prob": 5.6
+        },
+        {
+          "score": "0-0",
+          "prob": 4.1
+        },
+        {
+          "score": "0-3",
+          "prob": 4.0
+        }
+      ]
+    },
+    {
+      "match_id": "45",
+      "date": "2026-06-23",
+      "stage": "Group",
+      "group": "K",
+      "home_team": "Portugal",
+      "away_team": "Uzbekistan",
+      "status": "scheduled",
+      "actual_home_score": "",
+      "actual_away_score": "",
+      "predicted_result": "home_win",
+      "model_version": "wc2026-sota-v2.0",
+      "generated_at": "2026-06-16T16:29:28.682000+00:00",
+      "predicted_home_goals": "1.93",
+      "predicted_away_goals": "1.09",
+      "predicted_exact_score": "1-1",
+      "top_10_scorelines_json": "[{\"score\": \"1-1\", \"prob\": 0.1027}, {\"score\": \"2-1\", \"prob\": 0.0992}, {\"score\": \"1-0\", \"prob\": 0.0946}, {\"score\": \"2-0\", \"prob\": 0.0914}, {\"score\": \"3-1\", \"prob\": 0.0639}, {\"score\": \"3-0\", \"prob\": 0.0589}, {\"score\": \"1-2\", \"prob\": 0.0557}, {\"score\": \"2-2\", \"prob\": 0.0538}, {\"score\": \"0-1\", \"prob\": 0.0531}, {\"score\": \"0-0\", \"prob\": 0.049}]",
+      "model_home_win_prob": "0.5794",
+      "model_draw_prob": "0.242",
+      "model_away_win_prob": "0.1786",
+      "market_home_win_prob": "",
+      "market_draw_prob": "",
+      "market_away_win_prob": "",
+      "final_home_win_prob": "0.5794",
+      "final_draw_prob": "0.242",
+      "final_away_win_prob": "0.1786",
+      "confidence": "0.5794",
+      "confidence_label": "medium",
+      "uncertainty_band": "0.0227",
+      "upset_risk": "0.4206",
+      "model_market_disagreement": "",
+      "data_quality_score": "0.6",
+      "home_flag": "🇵🇹",
+      "away_flag": "🇺🇿",
+      "predicted_result_label": "Home Win",
+      "final_home_win_pct": 57.9,
+      "final_draw_pct": 24.2,
+      "final_away_win_pct": 17.9,
+      "model_home_win_pct": 57.9,
+      "model_draw_pct": 24.2,
+      "model_away_win_pct": 17.9,
+      "confidence_pct": 57.9,
+      "upset_risk_pct": 42.1,
+      "market_available": false,
+      "top_scorelines": [
+        {
+          "score": "1-1",
+          "prob": 10.3
+        },
+        {
+          "score": "2-1",
+          "prob": 9.9
+        },
+        {
+          "score": "1-0",
+          "prob": 9.5
+        },
+        {
+          "score": "2-0",
+          "prob": 9.1
+        },
+        {
+          "score": "3-1",
+          "prob": 6.4
+        },
+        {
+          "score": "3-0",
+          "prob": 5.9
+        },
+        {
+          "score": "1-2",
+          "prob": 5.6
+        },
+        {
+          "score": "2-2",
+          "prob": 5.4
+        },
+        {
+          "score": "0-1",
+          "prob": 5.3
+        },
+        {
+          "score": "0-0",
+          "prob": 4.9
+        }
+      ]
+    },
+    {
+      "match_id": "46",
+      "date": "2026-06-23",
+      "stage": "Group",
+      "group": "K",
+      "home_team": "Colombia",
+      "away_team": "DR Congo",
+      "status": "scheduled",
+      "actual_home_score": "",
+      "actual_away_score": "",
+      "predicted_result": "home_win",
+      "model_version": "wc2026-sota-v2.0",
+      "generated_at": "2026-06-16T16:29:28.682000+00:00",
+      "predicted_home_goals": "2.28",
+      "predicted_away_goals": "0.76",
+      "predicted_exact_score": "2-0",
+      "top_10_scorelines_json": "[{\"score\": \"2-0\", \"prob\": 0.125}, {\"score\": \"1-0\", \"prob\": 0.1096}, {\"score\": \"3-0\", \"prob\": 0.095}, {\"score\": \"2-1\", \"prob\": 0.0946}, {\"score\": \"1-1\", \"prob\": 0.083}, {\"score\": \"3-1\", \"prob\": 0.0719}, {\"score\": \"4-0\", \"prob\": 0.0542}, {\"score\": \"0-0\", \"prob\": 0.0481}, {\"score\": \"4-1\", \"prob\": 0.041}, {\"score\": \"0-1\", \"prob\": 0.0364}]",
+      "model_home_win_prob": "0.7761",
+      "model_draw_prob": "0.1513",
+      "model_away_win_prob": "0.0726",
+      "market_home_win_prob": "",
+      "market_draw_prob": "",
+      "market_away_win_prob": "",
+      "final_home_win_prob": "0.7761",
+      "final_draw_prob": "0.1513",
+      "final_away_win_prob": "0.0726",
+      "confidence": "0.7761",
+      "confidence_label": "high",
+      "uncertainty_band": "0.0418",
+      "upset_risk": "0.2239",
+      "model_market_disagreement": "",
+      "data_quality_score": "0.6",
+      "home_flag": "🇨🇴",
+      "away_flag": "🇨🇩",
+      "predicted_result_label": "Home Win",
+      "final_home_win_pct": 77.6,
+      "final_draw_pct": 15.1,
+      "final_away_win_pct": 7.3,
+      "model_home_win_pct": 77.6,
+      "model_draw_pct": 15.1,
+      "model_away_win_pct": 7.3,
+      "confidence_pct": 77.6,
+      "upset_risk_pct": 22.4,
+      "market_available": false,
+      "top_scorelines": [
+        {
+          "score": "2-0",
+          "prob": 12.5
+        },
+        {
+          "score": "1-0",
+          "prob": 11.0
+        },
+        {
+          "score": "3-0",
+          "prob": 9.5
+        },
+        {
+          "score": "2-1",
+          "prob": 9.5
+        },
+        {
+          "score": "1-1",
+          "prob": 8.3
+        },
+        {
+          "score": "3-1",
+          "prob": 7.2
+        },
+        {
+          "score": "4-0",
+          "prob": 5.4
+        },
+        {
+          "score": "0-0",
+          "prob": 4.8
+        },
+        {
+          "score": "4-1",
+          "prob": 4.1
+        },
+        {
+          "score": "0-1",
+          "prob": 3.6
+        }
+      ]
+    },
+    {
+      "match_id": "47",
+      "date": "2026-06-23",
+      "stage": "Group",
+      "group": "L",
+      "home_team": "England",
+      "away_team": "Ghana",
+      "status": "scheduled",
+      "actual_home_score": "",
+      "actual_away_score": "",
+      "predicted_result": "home_win",
+      "model_version": "wc2026-sota-v2.0",
+      "generated_at": "2026-06-16T16:29:28.682000+00:00",
+      "predicted_home_goals": "3.01",
+      "predicted_away_goals": "0.59",
+      "predicted_exact_score": "3-0",
+      "top_10_scorelines_json": "[{\"score\": \"3-0\", \"prob\": 0.126}, {\"score\": \"2-0\", \"prob\": 0.1258}, {\"score\": \"4-0\", \"prob\": 0.0947}, {\"score\": \"1-0\", \"prob\": 0.0837}, {\"score\": \"3-1\", \"prob\": 0.074}, {\"score\": \"2-1\", \"prob\": 0.0739}, {\"score\": \"5-0\", \"prob\": 0.057}, {\"score\": \"4-1\", \"prob\": 0.0556}, {\"score\": \"1-1\", \"prob\": 0.0491}, {\"score\": \"5-1\", \"prob\": 0.0335}]",
+      "model_home_win_prob": "0.8663",
+      "model_draw_prob": "0.1165",
+      "model_away_win_prob": "0.0173",
+      "market_home_win_prob": "",
+      "market_draw_prob": "",
+      "market_away_win_prob": "",
+      "final_home_win_prob": "0.8663",
+      "final_draw_prob": "0.1165",
+      "final_away_win_prob": "0.0173",
+      "confidence": "0.8663",
+      "confidence_label": "high",
+      "uncertainty_band": "0.0469",
+      "upset_risk": "0.1337",
+      "model_market_disagreement": "",
+      "data_quality_score": "0.6",
+      "home_flag": "🏴󠁧󠁢󠁥󠁮󠁧󠁿",
+      "away_flag": "🇬🇭",
+      "predicted_result_label": "Home Win",
+      "final_home_win_pct": 86.6,
+      "final_draw_pct": 11.7,
+      "final_away_win_pct": 1.7,
+      "model_home_win_pct": 86.6,
+      "model_draw_pct": 11.7,
+      "model_away_win_pct": 1.7,
+      "confidence_pct": 86.6,
+      "upset_risk_pct": 13.4,
+      "market_available": false,
+      "top_scorelines": [
+        {
+          "score": "3-0",
+          "prob": 12.6
+        },
+        {
+          "score": "2-0",
+          "prob": 12.6
+        },
+        {
+          "score": "4-0",
+          "prob": 9.5
+        },
+        {
+          "score": "1-0",
+          "prob": 8.4
+        },
+        {
+          "score": "3-1",
+          "prob": 7.4
+        },
+        {
+          "score": "2-1",
+          "prob": 7.4
+        },
+        {
+          "score": "5-0",
+          "prob": 5.7
+        },
+        {
+          "score": "4-1",
+          "prob": 5.6
+        },
+        {
+          "score": "1-1",
+          "prob": 4.9
+        },
+        {
+          "score": "5-1",
+          "prob": 3.4
+        }
+      ]
+    },
+    {
+      "match_id": "48",
+      "date": "2026-06-23",
+      "stage": "Group",
+      "group": "L",
+      "home_team": "Panama",
+      "away_team": "Croatia",
+      "status": "scheduled",
+      "actual_home_score": "",
+      "actual_away_score": "",
+      "predicted_result": "away_win",
+      "model_version": "wc2026-sota-v2.0",
+      "generated_at": "2026-06-16T16:29:28.682000+00:00",
+      "predicted_home_goals": "1.25",
+      "predicted_away_goals": "1.69",
+      "predicted_exact_score": "1-1",
+      "top_10_scorelines_json": "[{\"score\": \"1-1\", \"prob\": 0.1116}, {\"score\": \"1-2\", \"prob\": 0.0945}, {\"score\": \"0-1\", \"prob\": 0.0895}, {\"score\": \"0-2\", \"prob\": 0.0758}, {\"score\": \"2-1\", \"prob\": 0.0696}, {\"score\": \"1-0\", \"prob\": 0.0659}, {\"score\": \"2-2\", \"prob\": 0.0589}, {\"score\": \"1-3\", \"prob\": 0.0534}, {\"score\": \"0-0\", \"prob\": 0.0528}, {\"score\": \"0-3\", \"prob\": 0.0428}]",
+      "model_home_win_prob": "0.2155",
+      "model_draw_prob": "0.2728",
+      "model_away_win_prob": "0.5117",
+      "market_home_win_prob": "",
+      "market_draw_prob": "",
+      "market_away_win_prob": "",
+      "final_home_win_prob": "0.2155",
+      "final_draw_prob": "0.2728",
+      "final_away_win_prob": "0.5117",
+      "confidence": "0.5117",
+      "confidence_label": "medium",
+      "uncertainty_band": "0.0248",
+      "upset_risk": "0.4883",
+      "model_market_disagreement": "",
+      "data_quality_score": "0.6",
+      "home_flag": "🇵🇦",
+      "away_flag": "🇭🇷",
+      "predicted_result_label": "Away Win",
+      "final_home_win_pct": 21.6,
+      "final_draw_pct": 27.3,
+      "final_away_win_pct": 51.2,
+      "model_home_win_pct": 21.6,
+      "model_draw_pct": 27.3,
+      "model_away_win_pct": 51.2,
+      "confidence_pct": 51.2,
+      "upset_risk_pct": 48.8,
+      "market_available": false,
+      "top_scorelines": [
+        {
+          "score": "1-1",
+          "prob": 11.2
+        },
+        {
+          "score": "1-2",
+          "prob": 9.4
+        },
+        {
+          "score": "0-1",
+          "prob": 8.9
+        },
+        {
+          "score": "0-2",
+          "prob": 7.6
+        },
+        {
+          "score": "2-1",
+          "prob": 7.0
+        },
+        {
+          "score": "1-0",
+          "prob": 6.6
+        },
+        {
+          "score": "2-2",
+          "prob": 5.9
+        },
+        {
+          "score": "1-3",
+          "prob": 5.3
+        },
+        {
+          "score": "0-0",
+          "prob": 5.3
+        },
+        {
+          "score": "0-3",
+          "prob": 4.3
+        }
+      ]
+    },
+    {
+      "match_id": "49",
+      "date": "2026-06-24",
+      "stage": "Group",
+      "group": "C",
+      "home_team": "Morocco",
+      "away_team": "Haiti",
+      "status": "scheduled",
+      "actual_home_score": "",
+      "actual_away_score": "",
+      "predicted_result": "home_win",
+      "model_version": "wc2026-sota-v2.0",
+      "generated_at": "2026-06-16T16:29:28.682000+00:00",
+      "predicted_home_goals": "2.19",
+      "predicted_away_goals": "0.7",
+      "predicted_exact_score": "2-0",
+      "top_10_scorelines_json": "[{\"score\": \"2-0\", \"prob\": 0.1339}, {\"score\": \"1-0\", \"prob\": 0.1222}, {\"score\": \"3-0\", \"prob\": 0.0978}, {\"score\": \"2-1\", \"prob\": 0.0933}, {\"score\": \"1-1\", \"prob\": 0.0852}, {\"score\": \"3-1\", \"prob\": 0.0682}, {\"score\": \"0-0\", \"prob\": 0.0558}, {\"score\": \"4-0\", \"prob\": 0.0536}, {\"score\": \"0-1\", \"prob\": 0.0389}, {\"score\": \"4-1\", \"prob\": 0.0373}]",
+      "model_home_win_prob": "0.7038",
+      "model_draw_prob": "0.2186",
+      "model_away_win_prob": "0.0776",
+      "market_home_win_prob": "",
+      "market_draw_prob": "",
+      "market_away_win_prob": "",
+      "final_home_win_prob": "0.7038",
+      "final_draw_prob": "0.2186",
+      "final_away_win_prob": "0.0776",
+      "confidence": "0.7038",
+      "confidence_label": "high",
+      "uncertainty_band": "0.0245",
+      "upset_risk": "0.2962",
+      "model_market_disagreement": "",
+      "data_quality_score": "0.6",
+      "home_flag": "🇲🇦",
+      "away_flag": "🇭🇹",
+      "predicted_result_label": "Home Win",
+      "final_home_win_pct": 70.4,
+      "final_draw_pct": 21.9,
+      "final_away_win_pct": 7.8,
+      "model_home_win_pct": 70.4,
+      "model_draw_pct": 21.9,
+      "model_away_win_pct": 7.8,
+      "confidence_pct": 70.4,
+      "upset_risk_pct": 29.6,
+      "market_available": false,
+      "top_scorelines": [
+        {
+          "score": "2-0",
+          "prob": 13.4
+        },
+        {
+          "score": "1-0",
+          "prob": 12.2
+        },
+        {
+          "score": "3-0",
+          "prob": 9.8
+        },
+        {
+          "score": "2-1",
+          "prob": 9.3
+        },
+        {
+          "score": "1-1",
+          "prob": 8.5
+        },
+        {
+          "score": "3-1",
+          "prob": 6.8
+        },
+        {
+          "score": "0-0",
+          "prob": 5.6
+        },
+        {
+          "score": "4-0",
+          "prob": 5.4
+        },
+        {
+          "score": "0-1",
+          "prob": 3.9
+        },
+        {
+          "score": "4-1",
+          "prob": 3.7
+        }
+      ]
+    },
+    {
+      "match_id": "50",
+      "date": "2026-06-24",
+      "stage": "Group",
+      "group": "B",
+      "home_team": "Bosnia and Herzegovina",
+      "away_team": "Qatar",
+      "status": "scheduled",
+      "actual_home_score": "",
+      "actual_away_score": "",
+      "predicted_result": "home_win",
+      "model_version": "wc2026-sota-v2.0",
+      "generated_at": "2026-06-16T16:29:28.682000+00:00",
+      "predicted_home_goals": "1.68",
+      "predicted_away_goals": "1.26",
+      "predicted_exact_score": "1-1",
+      "top_10_scorelines_json": "[{\"score\": \"1-1\", \"prob\": 0.1119}, {\"score\": \"2-1\", \"prob\": 0.094}, {\"score\": \"1-0\", \"prob\": 0.0888}, {\"score\": \"2-0\", \"prob\": 0.0746}, {\"score\": \"1-2\", \"prob\": 0.0706}, {\"score\": \"0-1\", \"prob\": 0.0666}, {\"score\": \"2-2\", \"prob\": 0.0593}, {\"score\": \"0-0\", \"prob\": 0.0528}, {\"score\": \"3-1\", \"prob\": 0.0527}, {\"score\": \"0-2\", \"prob\": 0.042}]",
+      "model_home_win_prob": "0.4011",
+      "model_draw_prob": "0.2564",
+      "model_away_win_prob": "0.3425",
+      "market_home_win_prob": "",
+      "market_draw_prob": "",
+      "market_away_win_prob": "",
+      "final_home_win_prob": "0.4011",
+      "final_draw_prob": "0.2564",
+      "final_away_win_prob": "0.3425",
+      "confidence": "0.4011",
+      "confidence_label": "low",
+      "uncertainty_band": "0.0192",
+      "upset_risk": "0.5989",
+      "model_market_disagreement": "",
+      "data_quality_score": "0.6",
+      "home_flag": "🇧🇦",
+      "away_flag": "🇶🇦",
+      "predicted_result_label": "Home Win",
+      "final_home_win_pct": 40.1,
+      "final_draw_pct": 25.6,
+      "final_away_win_pct": 34.2,
+      "model_home_win_pct": 40.1,
+      "model_draw_pct": 25.6,
+      "model_away_win_pct": 34.2,
+      "confidence_pct": 40.1,
+      "upset_risk_pct": 59.9,
+      "market_available": false,
+      "top_scorelines": [
+        {
+          "score": "1-1",
+          "prob": 11.2
+        },
+        {
+          "score": "2-1",
+          "prob": 9.4
+        },
+        {
+          "score": "1-0",
+          "prob": 8.9
+        },
+        {
+          "score": "2-0",
+          "prob": 7.5
+        },
+        {
+          "score": "1-2",
+          "prob": 7.1
+        },
+        {
+          "score": "0-1",
+          "prob": 6.7
+        },
+        {
+          "score": "2-2",
+          "prob": 5.9
+        },
+        {
+          "score": "0-0",
+          "prob": 5.3
+        },
+        {
+          "score": "3-1",
+          "prob": 5.3
+        },
+        {
+          "score": "0-2",
+          "prob": 4.2
+        }
+      ]
+    },
+    {
+      "match_id": "51",
+      "date": "2026-06-24",
+      "stage": "Group",
+      "group": "C",
+      "home_team": "Scotland",
+      "away_team": "Brazil",
+      "status": "scheduled",
+      "actual_home_score": "",
+      "actual_away_score": "",
+      "predicted_result": "away_win",
+      "model_version": "wc2026-sota-v2.0",
+      "generated_at": "2026-06-16T16:29:28.682000+00:00",
+      "predicted_home_goals": "1.07",
+      "predicted_away_goals": "1.8",
+      "predicted_exact_score": "1-1",
+      "top_10_scorelines_json": "[{\"score\": \"1-1\", \"prob\": 0.1092}, {\"score\": \"0-1\", \"prob\": 0.102}, {\"score\": \"1-2\", \"prob\": 0.0983}, {\"score\": \"0-2\", \"prob\": 0.0918}, {\"score\": \"1-0\", \"prob\": 0.0606}, {\"score\": \"1-3\", \"prob\": 0.059}, {\"score\": \"2-1\", \"prob\": 0.0585}, {\"score\": \"0-0\", \"prob\": 0.0566}, {\"score\": \"0-3\", \"prob\": 0.0551}, {\"score\": \"2-2\", \"prob\": 0.0527}]",
+      "model_home_win_prob": "0.126",
+      "model_draw_prob": "0.2504",
+      "model_away_win_prob": "0.6236",
+      "market_home_win_prob": "",
+      "market_draw_prob": "",
+      "market_away_win_prob": "",
+      "final_home_win_prob": "0.126",
+      "final_draw_prob": "0.2504",
+      "final_away_win_prob": "0.6236",
+      "confidence": "0.6236",
+      "confidence_label": "high",
+      "uncertainty_band": "0.0261",
+      "upset_risk": "0.3764",
+      "model_market_disagreement": "",
+      "data_quality_score": "0.6",
+      "home_flag": "🏴󠁧󠁢󠁳󠁣󠁴󠁿",
+      "away_flag": "🇧🇷",
+      "predicted_result_label": "Away Win",
+      "final_home_win_pct": 12.6,
+      "final_draw_pct": 25.0,
+      "final_away_win_pct": 62.4,
+      "model_home_win_pct": 12.6,
+      "model_draw_pct": 25.0,
+      "model_away_win_pct": 62.4,
+      "confidence_pct": 62.4,
+      "upset_risk_pct": 37.6,
+      "market_available": false,
+      "top_scorelines": [
+        {
+          "score": "1-1",
+          "prob": 10.9
+        },
+        {
+          "score": "0-1",
+          "prob": 10.2
+        },
+        {
+          "score": "1-2",
+          "prob": 9.8
+        },
+        {
+          "score": "0-2",
+          "prob": 9.2
+        },
+        {
+          "score": "1-0",
+          "prob": 6.1
+        },
+        {
+          "score": "1-3",
+          "prob": 5.9
+        },
+        {
+          "score": "2-1",
+          "prob": 5.9
+        },
+        {
+          "score": "0-0",
+          "prob": 5.7
+        },
+        {
+          "score": "0-3",
+          "prob": 5.5
+        },
+        {
+          "score": "2-2",
+          "prob": 5.3
+        }
+      ]
+    },
+    {
+      "match_id": "52",
+      "date": "2026-06-24",
+      "stage": "Group",
+      "group": "A",
+      "home_team": "South Africa",
+      "away_team": "South Korea",
+      "status": "scheduled",
+      "actual_home_score": "",
+      "actual_away_score": "",
+      "predicted_result": "away_win",
+      "model_version": "wc2026-sota-v2.0",
+      "generated_at": "2026-06-16T16:29:28.682000+00:00",
+      "predicted_home_goals": "0.99",
+      "predicted_away_goals": "1.89",
+      "predicted_exact_score": "0-1",
+      "top_10_scorelines_json": "[{\"score\": \"0-1\", \"prob\": 0.1063}, {\"score\": \"1-1\", \"prob\": 0.1053}, {\"score\": \"0-2\", \"prob\": 0.1003}, {\"score\": \"1-2\", \"prob\": 0.0993}, {\"score\": \"0-3\", \"prob\": 0.0631}, {\"score\": \"1-3\", \"prob\": 0.0624}, {\"score\": \"0-0\", \"prob\": 0.0564}, {\"score\": \"1-0\", \"prob\": 0.0558}, {\"score\": \"2-1\", \"prob\": 0.0521}, {\"score\": \"2-2\", \"prob\": 0.0492}]",
+      "model_home_win_prob": "0.118",
+      "model_draw_prob": "0.2304",
+      "model_away_win_prob": "0.6516",
+      "market_home_win_prob": "",
+      "market_draw_prob": "",
+      "market_away_win_prob": "",
+      "final_home_win_prob": "0.118",
+      "final_draw_prob": "0.2304",
+      "final_away_win_prob": "0.6516",
+      "confidence": "0.6516",
+      "confidence_label": "high",
+      "uncertainty_band": "0.0172",
+      "upset_risk": "0.3484",
+      "model_market_disagreement": "",
+      "data_quality_score": "0.6",
+      "home_flag": "🇿🇦",
+      "away_flag": "🇰🇷",
+      "predicted_result_label": "Away Win",
+      "final_home_win_pct": 11.8,
+      "final_draw_pct": 23.0,
+      "final_away_win_pct": 65.2,
+      "model_home_win_pct": 11.8,
+      "model_draw_pct": 23.0,
+      "model_away_win_pct": 65.2,
+      "confidence_pct": 65.2,
+      "upset_risk_pct": 34.8,
+      "market_available": false,
+      "top_scorelines": [
+        {
+          "score": "0-1",
+          "prob": 10.6
+        },
+        {
+          "score": "1-1",
+          "prob": 10.5
+        },
+        {
+          "score": "0-2",
+          "prob": 10.0
+        },
+        {
+          "score": "1-2",
+          "prob": 9.9
+        },
+        {
+          "score": "0-3",
+          "prob": 6.3
+        },
+        {
+          "score": "1-3",
+          "prob": 6.2
+        },
+        {
+          "score": "0-0",
+          "prob": 5.6
+        },
+        {
+          "score": "1-0",
+          "prob": 5.6
+        },
+        {
+          "score": "2-1",
+          "prob": 5.2
+        },
+        {
+          "score": "2-2",
+          "prob": 4.9
+        }
+      ]
+    },
+    {
+      "match_id": "53",
+      "date": "2026-06-24",
+      "stage": "Group",
+      "group": "A",
+      "home_team": "Mexico",
+      "away_team": "Czech Republic",
+      "status": "scheduled",
+      "actual_home_score": "",
+      "actual_away_score": "",
+      "predicted_result": "home_win",
+      "model_version": "wc2026-sota-v2.0",
+      "generated_at": "2026-06-16T16:29:28.682000+00:00",
+      "predicted_home_goals": "2.05",
+      "predicted_away_goals": "0.73",
+      "predicted_exact_score": "2-0",
+      "top_10_scorelines_json": "[{\"score\": \"2-0\", \"prob\": 0.1308}, {\"score\": \"1-0\", \"prob\": 0.1278}, {\"score\": \"2-1\", \"prob\": 0.0952}, {\"score\": \"1-1\", \"prob\": 0.093}, {\"score\": \"3-0\", \"prob\": 0.0892}, {\"score\": \"3-1\", \"prob\": 0.065}, {\"score\": \"0-0\", \"prob\": 0.0624}, {\"score\": \"4-0\", \"prob\": 0.0457}, {\"score\": \"0-1\", \"prob\": 0.0455}, {\"score\": \"2-2\", \"prob\": 0.0347}]",
+      "model_home_win_prob": "0.6484",
+      "model_draw_prob": "0.2419",
+      "model_away_win_prob": "0.1097",
+      "market_home_win_prob": "",
+      "market_draw_prob": "",
+      "market_away_win_prob": "",
+      "final_home_win_prob": "0.6484",
+      "final_draw_prob": "0.2419",
+      "final_away_win_prob": "0.1097",
+      "confidence": "0.6484",
+      "confidence_label": "high",
+      "uncertainty_band": "0.0133",
+      "upset_risk": "0.3516",
+      "model_market_disagreement": "",
+      "data_quality_score": "0.6",
+      "home_flag": "🇲🇽",
+      "away_flag": "🇨🇿",
+      "predicted_result_label": "Home Win",
+      "final_home_win_pct": 64.8,
+      "final_draw_pct": 24.2,
+      "final_away_win_pct": 11.0,
+      "model_home_win_pct": 64.8,
+      "model_draw_pct": 24.2,
+      "model_away_win_pct": 11.0,
+      "confidence_pct": 64.8,
+      "upset_risk_pct": 35.2,
+      "market_available": false,
+      "top_scorelines": [
+        {
+          "score": "2-0",
+          "prob": 13.1
+        },
+        {
+          "score": "1-0",
+          "prob": 12.8
+        },
+        {
+          "score": "2-1",
+          "prob": 9.5
+        },
+        {
+          "score": "1-1",
+          "prob": 9.3
+        },
+        {
+          "score": "3-0",
+          "prob": 8.9
+        },
+        {
+          "score": "3-1",
+          "prob": 6.5
+        },
+        {
+          "score": "0-0",
+          "prob": 6.2
+        },
+        {
+          "score": "4-0",
+          "prob": 4.6
+        },
+        {
+          "score": "0-1",
+          "prob": 4.5
+        },
+        {
+          "score": "2-2",
+          "prob": 3.5
+        }
+      ]
+    },
+    {
+      "match_id": "54",
+      "date": "2026-06-24",
+      "stage": "Group",
+      "group": "B",
+      "home_team": "Canada",
+      "away_team": "Switzerland",
+      "status": "scheduled",
+      "actual_home_score": "",
+      "actual_away_score": "",
+      "predicted_result": "home_win",
+      "model_version": "wc2026-sota-v2.0",
+      "generated_at": "2026-06-16T16:29:28.682000+00:00",
+      "predicted_home_goals": "1.48",
+      "predicted_away_goals": "1.01",
+      "predicted_exact_score": "1-1",
+      "top_10_scorelines_json": "[{\"score\": \"1-1\", \"prob\": 0.1238}, {\"score\": \"1-0\", \"prob\": 0.1232}, {\"score\": \"2-1\", \"prob\": 0.0919}, {\"score\": \"2-0\", \"prob\": 0.0914}, {\"score\": \"0-1\", \"prob\": 0.0834}, {\"score\": \"0-0\", \"prob\": 0.083}, {\"score\": \"1-2\", \"prob\": 0.0622}, {\"score\": \"2-2\", \"prob\": 0.0462}, {\"score\": \"3-1\", \"prob\": 0.0454}, {\"score\": \"3-0\", \"prob\": 0.0452}]",
+      "model_home_win_prob": "0.4416",
+      "model_draw_prob": "0.3124",
+      "model_away_win_prob": "0.246",
+      "market_home_win_prob": "",
+      "market_draw_prob": "",
+      "market_away_win_prob": "",
+      "final_home_win_prob": "0.4416",
+      "final_draw_prob": "0.3124",
+      "final_away_win_prob": "0.246",
+      "confidence": "0.4416",
+      "confidence_label": "low",
+      "uncertainty_band": "0.0208",
+      "upset_risk": "0.754",
+      "model_market_disagreement": "",
+      "data_quality_score": "0.6",
+      "home_flag": "🇨🇦",
+      "away_flag": "🇨🇭",
+      "predicted_result_label": "Home Win",
+      "final_home_win_pct": 44.2,
+      "final_draw_pct": 31.2,
+      "final_away_win_pct": 24.6,
+      "model_home_win_pct": 44.2,
+      "model_draw_pct": 31.2,
+      "model_away_win_pct": 24.6,
+      "confidence_pct": 44.2,
+      "upset_risk_pct": 75.4,
+      "market_available": false,
+      "top_scorelines": [
+        {
+          "score": "1-1",
+          "prob": 12.4
+        },
+        {
+          "score": "1-0",
+          "prob": 12.3
+        },
+        {
+          "score": "2-1",
+          "prob": 9.2
+        },
+        {
+          "score": "2-0",
+          "prob": 9.1
+        },
+        {
+          "score": "0-1",
+          "prob": 8.3
+        },
+        {
+          "score": "0-0",
+          "prob": 8.3
+        },
+        {
+          "score": "1-2",
+          "prob": 6.2
+        },
+        {
+          "score": "2-2",
+          "prob": 4.6
+        },
+        {
+          "score": "3-1",
+          "prob": 4.5
+        },
+        {
+          "score": "3-0",
+          "prob": 4.5
+        }
+      ]
+    },
+    {
+      "match_id": "55",
+      "date": "2026-06-25",
+      "stage": "Group",
+      "group": "D",
+      "home_team": "United States",
+      "away_team": "Turkey",
+      "status": "scheduled",
+      "actual_home_score": "",
+      "actual_away_score": "",
+      "predicted_result": "home_win",
+      "model_version": "wc2026-sota-v2.0",
+      "generated_at": "2026-06-16T16:29:28.682000+00:00",
+      "predicted_home_goals": "2.2",
+      "predicted_away_goals": "1.24",
+      "predicted_exact_score": "2-1",
+      "top_10_scorelines_json": "[{\"score\": \"2-1\", \"prob\": 0.0964}, {\"score\": \"1-1\", \"prob\": 0.0875}, {\"score\": \"2-0\", \"prob\": 0.0776}, {\"score\": \"3-1\", \"prob\": 0.0707}, {\"score\": \"1-0\", \"prob\": 0.0705}, {\"score\": \"2-2\", \"prob\": 0.0598}, {\"score\": \"3-0\", \"prob\": 0.057}, {\"score\": \"1-2\", \"prob\": 0.0543}, {\"score\": \"3-2\", \"prob\": 0.0439}, {\"score\": \"0-1\", \"prob\": 0.0398}]",
+      "model_home_win_prob": "0.5747",
+      "model_draw_prob": "0.2447",
+      "model_away_win_prob": "0.1806",
+      "market_home_win_prob": "",
+      "market_draw_prob": "",
+      "market_away_win_prob": "",
+      "final_home_win_prob": "0.5747",
+      "final_draw_prob": "0.2447",
+      "final_away_win_prob": "0.1806",
+      "confidence": "0.5747",
+      "confidence_label": "medium",
+      "uncertainty_band": "0.0105",
+      "upset_risk": "0.4253",
+      "model_market_disagreement": "",
+      "data_quality_score": "0.6",
+      "home_flag": "🇺🇸",
+      "away_flag": "🇹🇷",
+      "predicted_result_label": "Home Win",
+      "final_home_win_pct": 57.5,
+      "final_draw_pct": 24.5,
+      "final_away_win_pct": 18.1,
+      "model_home_win_pct": 57.5,
+      "model_draw_pct": 24.5,
+      "model_away_win_pct": 18.1,
+      "confidence_pct": 57.5,
+      "upset_risk_pct": 42.5,
+      "market_available": false,
+      "top_scorelines": [
+        {
+          "score": "2-1",
+          "prob": 9.6
+        },
+        {
+          "score": "1-1",
+          "prob": 8.8
+        },
+        {
+          "score": "2-0",
+          "prob": 7.8
+        },
+        {
+          "score": "3-1",
+          "prob": 7.1
+        },
+        {
+          "score": "1-0",
+          "prob": 7.0
+        },
+        {
+          "score": "2-2",
+          "prob": 6.0
+        },
+        {
+          "score": "3-0",
+          "prob": 5.7
+        },
+        {
+          "score": "1-2",
+          "prob": 5.4
+        },
+        {
+          "score": "3-2",
+          "prob": 4.4
+        },
+        {
+          "score": "0-1",
+          "prob": 4.0
+        }
+      ]
+    },
+    {
+      "match_id": "56",
+      "date": "2026-06-25",
+      "stage": "Group",
+      "group": "D",
+      "home_team": "Paraguay",
+      "away_team": "Australia",
+      "status": "scheduled",
+      "actual_home_score": "",
+      "actual_away_score": "",
+      "predicted_result": "away_win",
+      "model_version": "wc2026-sota-v2.0",
+      "generated_at": "2026-06-16T16:29:28.682000+00:00",
+      "predicted_home_goals": "1.16",
+      "predicted_away_goals": "1.37",
+      "predicted_exact_score": "1-1",
+      "top_10_scorelines_json": "[{\"score\": \"1-1\", \"prob\": 0.1267}, {\"score\": \"0-1\", \"prob\": 0.1095}, {\"score\": \"1-0\", \"prob\": 0.0925}, {\"score\": \"1-2\", \"prob\": 0.0867}, {\"score\": \"0-0\", \"prob\": 0.08}, {\"score\": \"0-2\", \"prob\": 0.075}, {\"score\": \"2-1\", \"prob\": 0.0733}, {\"score\": \"2-0\", \"prob\": 0.0535}, {\"score\": \"2-2\", \"prob\": 0.0502}, {\"score\": \"1-3\", \"prob\": 0.0396}]",
+      "model_home_win_prob": "0.2614",
+      "model_draw_prob": "0.289",
+      "model_away_win_prob": "0.4496",
+      "market_home_win_prob": "",
+      "market_draw_prob": "",
+      "market_away_win_prob": "",
+      "final_home_win_prob": "0.2614",
+      "final_draw_prob": "0.289",
+      "final_away_win_prob": "0.4496",
+      "confidence": "0.4496",
+      "confidence_label": "low",
+      "uncertainty_band": "0.0267",
+      "upset_risk": "0.5504",
+      "model_market_disagreement": "",
+      "data_quality_score": "0.6",
+      "home_flag": "🇵🇾",
+      "away_flag": "🇦🇺",
+      "predicted_result_label": "Away Win",
+      "final_home_win_pct": 26.1,
+      "final_draw_pct": 28.9,
+      "final_away_win_pct": 45.0,
+      "model_home_win_pct": 26.1,
+      "model_draw_pct": 28.9,
+      "model_away_win_pct": 45.0,
+      "confidence_pct": 45.0,
+      "upset_risk_pct": 55.0,
+      "market_available": false,
+      "top_scorelines": [
+        {
+          "score": "1-1",
+          "prob": 12.7
+        },
+        {
+          "score": "0-1",
+          "prob": 10.9
+        },
+        {
+          "score": "1-0",
+          "prob": 9.2
+        },
+        {
+          "score": "1-2",
+          "prob": 8.7
+        },
+        {
+          "score": "0-0",
+          "prob": 8.0
+        },
+        {
+          "score": "0-2",
+          "prob": 7.5
+        },
+        {
+          "score": "2-1",
+          "prob": 7.3
+        },
+        {
+          "score": "2-0",
+          "prob": 5.3
+        },
+        {
+          "score": "2-2",
+          "prob": 5.0
+        },
+        {
+          "score": "1-3",
+          "prob": 4.0
+        }
+      ]
+    },
+    {
+      "match_id": "57",
+      "date": "2026-06-25",
+      "stage": "Group",
+      "group": "E",
+      "home_team": "Curaçao",
+      "away_team": "Ivory Coast",
+      "status": "scheduled",
+      "actual_home_score": "",
+      "actual_away_score": "",
+      "predicted_result": "away_win",
+      "model_version": "wc2026-sota-v2.0",
+      "generated_at": "2026-06-16T16:29:28.682000+00:00",
+      "predicted_home_goals": "1.03",
+      "predicted_away_goals": "1.72",
+      "predicted_exact_score": "1-1",
+      "top_10_scorelines_json": "[{\"score\": \"1-1\", \"prob\": 0.1133}, {\"score\": \"0-1\", \"prob\": 0.1104}, {\"score\": \"1-2\", \"prob\": 0.0975}, {\"score\": \"0-2\", \"prob\": 0.095}, {\"score\": \"1-0\", \"prob\": 0.0658}, {\"score\": \"0-0\", \"prob\": 0.0642}, {\"score\": \"2-1\", \"prob\": 0.0581}, {\"score\": \"1-3\", \"prob\": 0.0559}, {\"score\": \"0-3\", \"prob\": 0.0545}, {\"score\": \"2-2\", \"prob\": 0.05}]",
+      "model_home_win_prob": "0.1545",
+      "model_draw_prob": "0.2584",
+      "model_away_win_prob": "0.587",
+      "market_home_win_prob": "",
+      "market_draw_prob": "",
+      "market_away_win_prob": "",
+      "final_home_win_prob": "0.1545",
+      "final_draw_prob": "0.2584",
+      "final_away_win_prob": "0.587",
+      "confidence": "0.587",
+      "confidence_label": "medium",
+      "uncertainty_band": "0.0197",
+      "upset_risk": "0.413",
+      "model_market_disagreement": "",
+      "data_quality_score": "0.6",
+      "home_flag": "",
+      "away_flag": "🇨🇮",
+      "predicted_result_label": "Away Win",
+      "final_home_win_pct": 15.4,
+      "final_draw_pct": 25.8,
+      "final_away_win_pct": 58.7,
+      "model_home_win_pct": 15.4,
+      "model_draw_pct": 25.8,
+      "model_away_win_pct": 58.7,
+      "confidence_pct": 58.7,
+      "upset_risk_pct": 41.3,
+      "market_available": false,
+      "top_scorelines": [
+        {
+          "score": "1-1",
+          "prob": 11.3
+        },
+        {
+          "score": "0-1",
+          "prob": 11.0
+        },
+        {
+          "score": "1-2",
+          "prob": 9.8
+        },
+        {
+          "score": "0-2",
+          "prob": 9.5
+        },
+        {
+          "score": "1-0",
+          "prob": 6.6
+        },
+        {
+          "score": "0-0",
+          "prob": 6.4
+        },
+        {
+          "score": "2-1",
+          "prob": 5.8
+        },
+        {
+          "score": "1-3",
+          "prob": 5.6
+        },
+        {
+          "score": "0-3",
+          "prob": 5.5
+        },
+        {
+          "score": "2-2",
+          "prob": 5.0
+        }
+      ]
+    },
+    {
+      "match_id": "58",
+      "date": "2026-06-25",
+      "stage": "Group",
+      "group": "E",
+      "home_team": "Ecuador",
+      "away_team": "Germany",
+      "status": "scheduled",
+      "actual_home_score": "",
+      "actual_away_score": "",
+      "predicted_result": "away_win",
+      "model_version": "wc2026-sota-v2.0",
+      "generated_at": "2026-06-16T16:29:28.682000+00:00",
+      "predicted_home_goals": "1.26",
+      "predicted_away_goals": "1.14",
+      "predicted_exact_score": "1-1",
+      "top_10_scorelines_json": "[{\"score\": \"1-1\", \"prob\": 0.1303}, {\"score\": \"1-0\", \"prob\": 0.1142}, {\"score\": \"0-1\", \"prob\": 0.1033}, {\"score\": \"0-0\", \"prob\": 0.0906}, {\"score\": \"2-1\", \"prob\": 0.0821}, {\"score\": \"1-2\", \"prob\": 0.0743}, {\"score\": \"2-0\", \"prob\": 0.072}, {\"score\": \"0-2\", \"prob\": 0.0589}, {\"score\": \"2-2\", \"prob\": 0.0468}, {\"score\": \"3-1\", \"prob\": 0.0345}]",
+      "model_home_win_prob": "0.3368",
+      "model_draw_prob": "0.2839",
+      "model_away_win_prob": "0.3792",
+      "market_home_win_prob": "",
+      "market_draw_prob": "",
+      "market_away_win_prob": "",
+      "final_home_win_prob": "0.3368",
+      "final_draw_prob": "0.2839",
+      "final_away_win_prob": "0.3792",
+      "confidence": "0.3792",
+      "confidence_label": "low",
+      "uncertainty_band": "0.0284",
+      "upset_risk": "0.6208",
+      "model_market_disagreement": "",
+      "data_quality_score": "0.6",
+      "home_flag": "🇪🇨",
+      "away_flag": "🇩🇪",
+      "predicted_result_label": "Away Win",
+      "final_home_win_pct": 33.7,
+      "final_draw_pct": 28.4,
+      "final_away_win_pct": 37.9,
+      "model_home_win_pct": 33.7,
+      "model_draw_pct": 28.4,
+      "model_away_win_pct": 37.9,
+      "confidence_pct": 37.9,
+      "upset_risk_pct": 62.1,
+      "market_available": false,
+      "top_scorelines": [
+        {
+          "score": "1-1",
+          "prob": 13.0
+        },
+        {
+          "score": "1-0",
+          "prob": 11.4
+        },
+        {
+          "score": "0-1",
+          "prob": 10.3
+        },
+        {
+          "score": "0-0",
+          "prob": 9.1
+        },
+        {
+          "score": "2-1",
+          "prob": 8.2
+        },
+        {
+          "score": "1-2",
+          "prob": 7.4
+        },
+        {
+          "score": "2-0",
+          "prob": 7.2
+        },
+        {
+          "score": "0-2",
+          "prob": 5.9
+        },
+        {
+          "score": "2-2",
+          "prob": 4.7
+        },
+        {
+          "score": "3-1",
+          "prob": 3.5
+        }
+      ]
+    },
+    {
+      "match_id": "59",
+      "date": "2026-06-25",
+      "stage": "Group",
+      "group": "F",
+      "home_team": "Japan",
+      "away_team": "Sweden",
+      "status": "scheduled",
+      "actual_home_score": "",
+      "actual_away_score": "",
+      "predicted_result": "home_win",
+      "model_version": "wc2026-sota-v2.0",
+      "generated_at": "2026-06-16T16:29:28.682000+00:00",
+      "predicted_home_goals": "2.58",
+      "predicted_away_goals": "1.12",
+      "predicted_exact_score": "2-1",
+      "top_10_scorelines_json": "[{\"score\": \"2-1\", \"prob\": 0.0926}, {\"score\": \"2-0\", \"prob\": 0.0831}, {\"score\": \"3-1\", \"prob\": 0.0797}, {\"score\": \"1-1\", \"prob\": 0.0717}, {\"score\": \"3-0\", \"prob\": 0.0715}, {\"score\": \"1-0\", \"prob\": 0.0643}, {\"score\": \"2-2\", \"prob\": 0.0516}, {\"score\": \"4-1\", \"prob\": 0.0515}, {\"score\": \"4-0\", \"prob\": 0.0462}, {\"score\": \"3-2\", \"prob\": 0.0445}]",
+      "model_home_win_prob": "0.6643",
+      "model_draw_prob": "0.215",
+      "model_away_win_prob": "0.1207",
+      "market_home_win_prob": "",
+      "market_draw_prob": "",
+      "market_away_win_prob": "",
+      "final_home_win_prob": "0.6643",
+      "final_draw_prob": "0.215",
+      "final_away_win_prob": "0.1207",
+      "confidence": "0.6643",
+      "confidence_label": "high",
+      "uncertainty_band": "0.0174",
+      "upset_risk": "0.3357",
+      "model_market_disagreement": "",
+      "data_quality_score": "0.6",
+      "home_flag": "🇯🇵",
+      "away_flag": "🇸🇪",
+      "predicted_result_label": "Home Win",
+      "final_home_win_pct": 66.4,
+      "final_draw_pct": 21.5,
+      "final_away_win_pct": 12.1,
+      "model_home_win_pct": 66.4,
+      "model_draw_pct": 21.5,
+      "model_away_win_pct": 12.1,
+      "confidence_pct": 66.4,
+      "upset_risk_pct": 33.6,
+      "market_available": false,
+      "top_scorelines": [
+        {
+          "score": "2-1",
+          "prob": 9.3
+        },
+        {
+          "score": "2-0",
+          "prob": 8.3
+        },
+        {
+          "score": "3-1",
+          "prob": 8.0
+        },
+        {
+          "score": "1-1",
+          "prob": 7.2
+        },
+        {
+          "score": "3-0",
+          "prob": 7.1
+        },
+        {
+          "score": "1-0",
+          "prob": 6.4
+        },
+        {
+          "score": "2-2",
+          "prob": 5.2
+        },
+        {
+          "score": "4-1",
+          "prob": 5.1
+        },
+        {
+          "score": "4-0",
+          "prob": 4.6
+        },
+        {
+          "score": "3-2",
+          "prob": 4.5
+        }
+      ]
+    },
+    {
+      "match_id": "60",
+      "date": "2026-06-25",
+      "stage": "Group",
+      "group": "F",
+      "home_team": "Tunisia",
+      "away_team": "Netherlands",
+      "status": "scheduled",
+      "actual_home_score": "",
+      "actual_away_score": "",
+      "predicted_result": "away_win",
+      "model_version": "wc2026-sota-v2.0",
+      "generated_at": "2026-06-16T16:29:28.682000+00:00",
+      "predicted_home_goals": "0.92",
+      "predicted_away_goals": "3.17",
+      "predicted_exact_score": "0-3",
+      "top_10_scorelines_json": "[{\"score\": \"0-3\", \"prob\": 0.0906}, {\"score\": \"0-2\", \"prob\": 0.0857}, {\"score\": \"1-3\", \"prob\": 0.0831}, {\"score\": \"1-2\", \"prob\": 0.0785}, {\"score\": \"0-4\", \"prob\": 0.0719}, {\"score\": \"1-4\", \"prob\": 0.0659}, {\"score\": \"0-1\", \"prob\": 0.054}, {\"score\": \"1-1\", \"prob\": 0.0495}, {\"score\": \"0-5\", \"prob\": 0.0456}, {\"score\": \"1-5\", \"prob\": 0.0418}]",
+      "model_home_win_prob": "0.0553",
+      "model_draw_prob": "0.1073",
+      "model_away_win_prob": "0.8374",
+      "market_home_win_prob": "",
+      "market_draw_prob": "",
+      "market_away_win_prob": "",
+      "final_home_win_prob": "0.0553",
+      "final_draw_prob": "0.1073",
+      "final_away_win_prob": "0.8374",
+      "confidence": "0.8374",
+      "confidence_label": "high",
+      "uncertainty_band": "0.0227",
+      "upset_risk": "0.1626",
+      "model_market_disagreement": "",
+      "data_quality_score": "0.6",
+      "home_flag": "🇹🇳",
+      "away_flag": "🇳🇱",
+      "predicted_result_label": "Away Win",
+      "final_home_win_pct": 5.5,
+      "final_draw_pct": 10.7,
+      "final_away_win_pct": 83.7,
+      "model_home_win_pct": 5.5,
+      "model_draw_pct": 10.7,
+      "model_away_win_pct": 83.7,
+      "confidence_pct": 83.7,
+      "upset_risk_pct": 16.3,
+      "market_available": false,
+      "top_scorelines": [
+        {
+          "score": "0-3",
+          "prob": 9.1
+        },
+        {
+          "score": "0-2",
+          "prob": 8.6
+        },
+        {
+          "score": "1-3",
+          "prob": 8.3
+        },
+        {
+          "score": "1-2",
+          "prob": 7.8
+        },
+        {
+          "score": "0-4",
+          "prob": 7.2
+        },
+        {
+          "score": "1-4",
+          "prob": 6.6
+        },
+        {
+          "score": "0-1",
+          "prob": 5.4
+        },
+        {
+          "score": "1-1",
+          "prob": 5.0
+        },
+        {
+          "score": "0-5",
+          "prob": 4.6
+        },
+        {
+          "score": "1-5",
+          "prob": 4.2
+        }
+      ]
+    },
+    {
+      "match_id": "61",
+      "date": "2026-06-26",
+      "stage": "Group",
+      "group": "I",
+      "home_team": "Senegal",
+      "away_team": "Iraq",
+      "status": "scheduled",
+      "actual_home_score": "",
+      "actual_away_score": "",
+      "predicted_result": "home_win",
+      "model_version": "wc2026-sota-v2.0",
+      "generated_at": "2026-06-16T16:29:28.682000+00:00",
+      "predicted_home_goals": "1.94",
+      "predicted_away_goals": "0.9",
+      "predicted_exact_score": "1-0",
+      "top_10_scorelines_json": "[{\"score\": \"1-0\", \"prob\": 0.1136}, {\"score\": \"2-0\", \"prob\": 0.1101}, {\"score\": \"1-1\", \"prob\": 0.1022}, {\"score\": \"2-1\", \"prob\": 0.099}, {\"score\": \"3-0\", \"prob\": 0.0711}, {\"score\": \"3-1\", \"prob\": 0.064}, {\"score\": \"0-0\", \"prob\": 0.0586}, {\"score\": \"0-1\", \"prob\": 0.0527}, {\"score\": \"1-2\", \"prob\": 0.046}, {\"score\": \"2-2\", \"prob\": 0.0445}]",
+      "model_home_win_prob": "0.6153",
+      "model_draw_prob": "0.2334",
+      "model_away_win_prob": "0.1513",
+      "market_home_win_prob": "",
+      "market_draw_prob": "",
+      "market_away_win_prob": "",
+      "final_home_win_prob": "0.6153",
+      "final_draw_prob": "0.2334",
+      "final_away_win_prob": "0.1513",
+      "confidence": "0.6153",
+      "confidence_label": "high",
+      "uncertainty_band": "0.0268",
+      "upset_risk": "0.3847",
+      "model_market_disagreement": "",
+      "data_quality_score": "0.6",
+      "home_flag": "🇸🇳",
+      "away_flag": "🇮🇶",
+      "predicted_result_label": "Home Win",
+      "final_home_win_pct": 61.5,
+      "final_draw_pct": 23.3,
+      "final_away_win_pct": 15.1,
+      "model_home_win_pct": 61.5,
+      "model_draw_pct": 23.3,
+      "model_away_win_pct": 15.1,
+      "confidence_pct": 61.5,
+      "upset_risk_pct": 38.5,
+      "market_available": false,
+      "top_scorelines": [
+        {
+          "score": "1-0",
+          "prob": 11.4
+        },
+        {
+          "score": "2-0",
+          "prob": 11.0
+        },
+        {
+          "score": "1-1",
+          "prob": 10.2
+        },
+        {
+          "score": "2-1",
+          "prob": 9.9
+        },
+        {
+          "score": "3-0",
+          "prob": 7.1
+        },
+        {
+          "score": "3-1",
+          "prob": 6.4
+        },
+        {
+          "score": "0-0",
+          "prob": 5.9
+        },
+        {
+          "score": "0-1",
+          "prob": 5.3
+        },
+        {
+          "score": "1-2",
+          "prob": 4.6
+        },
+        {
+          "score": "2-2",
+          "prob": 4.5
+        }
+      ]
+    },
+    {
+      "match_id": "62",
+      "date": "2026-06-26",
+      "stage": "Group",
+      "group": "I",
+      "home_team": "Norway",
+      "away_team": "France",
+      "status": "scheduled",
+      "actual_home_score": "",
+      "actual_away_score": "",
+      "predicted_result": "away_win",
+      "model_version": "wc2026-sota-v2.0",
+      "generated_at": "2026-06-16T16:29:28.682000+00:00",
+      "predicted_home_goals": "1.57",
+      "predicted_away_goals": "2.18",
+      "predicted_exact_score": "1-2",
+      "top_10_scorelines_json": "[{\"score\": \"1-2\", \"prob\": 0.0878}, {\"score\": \"1-1\", \"prob\": 0.0805}, {\"score\": \"2-2\", \"prob\": 0.0691}, {\"score\": \"1-3\", \"prob\": 0.0638}, {\"score\": \"2-1\", \"prob\": 0.0634}, {\"score\": \"0-2\", \"prob\": 0.0558}, {\"score\": \"0-1\", \"prob\": 0.0512}, {\"score\": \"2-3\", \"prob\": 0.0502}, {\"score\": \"0-3\", \"prob\": 0.0405}, {\"score\": \"1-0\", \"prob\": 0.037}]",
+      "model_home_win_prob": "0.2218",
+      "model_draw_prob": "0.2518",
+      "model_away_win_prob": "0.5265",
+      "market_home_win_prob": "",
+      "market_draw_prob": "",
+      "market_away_win_prob": "",
+      "final_home_win_prob": "0.2218",
+      "final_draw_prob": "0.2518",
+      "final_away_win_prob": "0.5265",
+      "confidence": "0.5265",
+      "confidence_label": "medium",
+      "uncertainty_band": "0.0329",
+      "upset_risk": "0.4735",
+      "model_market_disagreement": "",
+      "data_quality_score": "0.6",
+      "home_flag": "🇳🇴",
+      "away_flag": "🇫🇷",
+      "predicted_result_label": "Away Win",
+      "final_home_win_pct": 22.2,
+      "final_draw_pct": 25.2,
+      "final_away_win_pct": 52.6,
+      "model_home_win_pct": 22.2,
+      "model_draw_pct": 25.2,
+      "model_away_win_pct": 52.6,
+      "confidence_pct": 52.6,
+      "upset_risk_pct": 47.3,
+      "market_available": false,
+      "top_scorelines": [
+        {
+          "score": "1-2",
+          "prob": 8.8
+        },
+        {
+          "score": "1-1",
+          "prob": 8.1
+        },
+        {
+          "score": "2-2",
+          "prob": 6.9
+        },
+        {
+          "score": "1-3",
+          "prob": 6.4
+        },
+        {
+          "score": "2-1",
+          "prob": 6.3
+        },
+        {
+          "score": "0-2",
+          "prob": 5.6
+        },
+        {
+          "score": "0-1",
+          "prob": 5.1
+        },
+        {
+          "score": "2-3",
+          "prob": 5.0
+        },
+        {
+          "score": "0-3",
+          "prob": 4.0
+        },
+        {
+          "score": "1-0",
+          "prob": 3.7
+        }
+      ]
+    },
+    {
+      "match_id": "63",
+      "date": "2026-06-26",
+      "stage": "Group",
+      "group": "H",
+      "home_team": "Uruguay",
+      "away_team": "Spain",
+      "status": "scheduled",
+      "actual_home_score": "",
+      "actual_away_score": "",
+      "predicted_result": "away_win",
+      "model_version": "wc2026-sota-v2.0",
+      "generated_at": "2026-06-16T16:29:28.682000+00:00",
+      "predicted_home_goals": "0.91",
+      "predicted_away_goals": "1.99",
+      "predicted_exact_score": "0-1",
+      "top_10_scorelines_json": "[{\"score\": \"0-1\", \"prob\": 0.1091}, {\"score\": \"0-2\", \"prob\": 0.1088}, {\"score\": \"1-1\", \"prob\": 0.0996}, {\"score\": \"1-2\", \"prob\": 0.0993}, {\"score\": \"0-3\", \"prob\": 0.0723}, {\"score\": \"1-3\", \"prob\": 0.066}, {\"score\": \"0-0\", \"prob\": 0.0547}, {\"score\": \"1-0\", \"prob\": 0.0499}, {\"score\": \"2-1\", \"prob\": 0.0454}, {\"score\": \"2-2\", \"prob\": 0.0453}]",
+      "model_home_win_prob": "0.0922",
+      "model_draw_prob": "0.2312",
+      "model_away_win_prob": "0.6765",
+      "market_home_win_prob": "",
+      "market_draw_prob": "",
+      "market_away_win_prob": "",
+      "final_home_win_prob": "0.0922",
+      "final_draw_prob": "0.2312",
+      "final_away_win_prob": "0.6765",
+      "confidence": "0.6765",
+      "confidence_label": "high",
+      "uncertainty_band": "0.0226",
+      "upset_risk": "0.3235",
+      "model_market_disagreement": "",
+      "data_quality_score": "0.6",
+      "home_flag": "🇺🇾",
+      "away_flag": "🇪🇸",
+      "predicted_result_label": "Away Win",
+      "final_home_win_pct": 9.2,
+      "final_draw_pct": 23.1,
+      "final_away_win_pct": 67.7,
+      "model_home_win_pct": 9.2,
+      "model_draw_pct": 23.1,
+      "model_away_win_pct": 67.7,
+      "confidence_pct": 67.7,
+      "upset_risk_pct": 32.4,
+      "market_available": false,
+      "top_scorelines": [
+        {
+          "score": "0-1",
+          "prob": 10.9
+        },
+        {
+          "score": "0-2",
+          "prob": 10.9
+        },
+        {
+          "score": "1-1",
+          "prob": 10.0
+        },
+        {
+          "score": "1-2",
+          "prob": 9.9
+        },
+        {
+          "score": "0-3",
+          "prob": 7.2
+        },
+        {
+          "score": "1-3",
+          "prob": 6.6
+        },
+        {
+          "score": "0-0",
+          "prob": 5.5
+        },
+        {
+          "score": "1-0",
+          "prob": 5.0
+        },
+        {
+          "score": "2-1",
+          "prob": 4.5
+        },
+        {
+          "score": "2-2",
+          "prob": 4.5
+        }
+      ]
+    },
+    {
+      "match_id": "64",
+      "date": "2026-06-26",
+      "stage": "Group",
+      "group": "G",
+      "home_team": "New Zealand",
+      "away_team": "Belgium",
+      "status": "scheduled",
+      "actual_home_score": "",
+      "actual_away_score": "",
+      "predicted_result": "away_win",
+      "model_version": "wc2026-sota-v2.0",
+      "generated_at": "2026-06-16T16:29:28.682000+00:00",
+      "predicted_home_goals": "1.25",
+      "predicted_away_goals": "2.19",
+      "predicted_exact_score": "1-2",
+      "top_10_scorelines_json": "[{\"score\": \"1-2\", \"prob\": 0.0964}, {\"score\": \"1-1\", \"prob\": 0.0881}, {\"score\": \"0-2\", \"prob\": 0.0773}, {\"score\": \"0-1\", \"prob\": 0.0706}, {\"score\": \"1-3\", \"prob\": 0.0703}, {\"score\": \"2-2\", \"prob\": 0.0601}, {\"score\": \"0-3\", \"prob\": 0.0564}, {\"score\": \"2-1\", \"prob\": 0.0549}, {\"score\": \"2-3\", \"prob\": 0.0438}, {\"score\": \"1-0\", \"prob\": 0.0402}]",
+      "model_home_win_prob": "0.1545",
+      "model_draw_prob": "0.2584",
+      "model_away_win_prob": "0.587",
+      "market_home_win_prob": "",
+      "market_draw_prob": "",
+      "market_away_win_prob": "",
+      "final_home_win_prob": "0.1545",
+      "final_draw_prob": "0.2584",
+      "final_away_win_prob": "0.587",
+      "confidence": "0.587",
+      "confidence_label": "medium",
+      "uncertainty_band": "0.0414",
+      "upset_risk": "0.413",
+      "model_market_disagreement": "",
+      "data_quality_score": "0.6",
+      "home_flag": "🇳🇿",
+      "away_flag": "🇧🇪",
+      "predicted_result_label": "Away Win",
+      "final_home_win_pct": 15.4,
+      "final_draw_pct": 25.8,
+      "final_away_win_pct": 58.7,
+      "model_home_win_pct": 15.4,
+      "model_draw_pct": 25.8,
+      "model_away_win_pct": 58.7,
+      "confidence_pct": 58.7,
+      "upset_risk_pct": 41.3,
+      "market_available": false,
+      "top_scorelines": [
+        {
+          "score": "1-2",
+          "prob": 9.6
+        },
+        {
+          "score": "1-1",
+          "prob": 8.8
+        },
+        {
+          "score": "0-2",
+          "prob": 7.7
+        },
+        {
+          "score": "0-1",
+          "prob": 7.1
+        },
+        {
+          "score": "1-3",
+          "prob": 7.0
+        },
+        {
+          "score": "2-2",
+          "prob": 6.0
+        },
+        {
+          "score": "0-3",
+          "prob": 5.6
+        },
+        {
+          "score": "2-1",
+          "prob": 5.5
+        },
+        {
+          "score": "2-3",
+          "prob": 4.4
+        },
+        {
+          "score": "1-0",
+          "prob": 4.0
+        }
+      ]
+    },
+    {
+      "match_id": "65",
+      "date": "2026-06-26",
+      "stage": "Group",
+      "group": "G",
+      "home_team": "Egypt",
+      "away_team": "Iran",
+      "status": "scheduled",
+      "actual_home_score": "",
+      "actual_away_score": "",
+      "predicted_result": "away_win",
+      "model_version": "wc2026-sota-v2.0",
+      "generated_at": "2026-06-16T16:29:28.682000+00:00",
+      "predicted_home_goals": "1.01",
+      "predicted_away_goals": "1.28",
+      "predicted_exact_score": "1-1",
+      "top_10_scorelines_json": "[{\"score\": \"1-1\", \"prob\": 0.131}, {\"score\": \"0-1\", \"prob\": 0.1301}, {\"score\": \"1-0\", \"prob\": 0.1025}, {\"score\": \"0-0\", \"prob\": 0.1018}, {\"score\": \"1-2\", \"prob\": 0.0837}, {\"score\": \"0-2\", \"prob\": 0.0831}, {\"score\": \"2-1\", \"prob\": 0.0659}, {\"score\": \"2-0\", \"prob\": 0.0516}, {\"score\": \"2-2\", \"prob\": 0.0421}, {\"score\": \"1-3\", \"prob\": 0.0356}]",
+      "model_home_win_prob": "0.2275",
+      "model_draw_prob": "0.3187",
+      "model_away_win_prob": "0.4538",
+      "market_home_win_prob": "",
+      "market_draw_prob": "",
+      "market_away_win_prob": "",
+      "final_home_win_prob": "0.2275",
+      "final_draw_prob": "0.3187",
+      "final_away_win_prob": "0.4538",
+      "confidence": "0.4538",
+      "confidence_label": "medium",
+      "uncertainty_band": "0.0133",
+      "upset_risk": "0.5462",
+      "model_market_disagreement": "",
+      "data_quality_score": "0.6",
+      "home_flag": "🇪🇬",
+      "away_flag": "🇮🇷",
+      "predicted_result_label": "Away Win",
+      "final_home_win_pct": 22.8,
+      "final_draw_pct": 31.9,
+      "final_away_win_pct": 45.4,
+      "model_home_win_pct": 22.8,
+      "model_draw_pct": 31.9,
+      "model_away_win_pct": 45.4,
+      "confidence_pct": 45.4,
+      "upset_risk_pct": 54.6,
+      "market_available": false,
+      "top_scorelines": [
+        {
+          "score": "1-1",
+          "prob": 13.1
+        },
+        {
+          "score": "0-1",
+          "prob": 13.0
+        },
+        {
+          "score": "1-0",
+          "prob": 10.2
+        },
+        {
+          "score": "0-0",
+          "prob": 10.2
+        },
+        {
+          "score": "1-2",
+          "prob": 8.4
+        },
+        {
+          "score": "0-2",
+          "prob": 8.3
+        },
+        {
+          "score": "2-1",
+          "prob": 6.6
+        },
+        {
+          "score": "2-0",
+          "prob": 5.2
+        },
+        {
+          "score": "2-2",
+          "prob": 4.2
+        },
+        {
+          "score": "1-3",
+          "prob": 3.6
+        }
+      ]
+    },
+    {
+      "match_id": "66",
+      "date": "2026-06-26",
+      "stage": "Group",
+      "group": "H",
+      "home_team": "Cape Verde",
+      "away_team": "Saudi Arabia",
+      "status": "scheduled",
+      "actual_home_score": "",
+      "actual_away_score": "",
+      "predicted_result": "away_win",
+      "model_version": "wc2026-sota-v2.0",
+      "generated_at": "2026-06-16T16:29:28.682000+00:00",
+      "predicted_home_goals": "1.04",
+      "predicted_away_goals": "1.01",
+      "predicted_exact_score": "1-1",
+      "top_10_scorelines_json": "[{\"score\": \"1-1\", \"prob\": 0.1352}, {\"score\": \"1-0\", \"prob\": 0.1345}, {\"score\": \"0-1\", \"prob\": 0.13}, {\"score\": \"0-0\", \"prob\": 0.1293}, {\"score\": \"2-1\", \"prob\": 0.0704}, {\"score\": \"2-0\", \"prob\": 0.07}, {\"score\": \"1-2\", \"prob\": 0.068}, {\"score\": \"0-2\", \"prob\": 0.0653}, {\"score\": \"2-2\", \"prob\": 0.0354}, {\"score\": \"3-1\", \"prob\": 0.0244}]",
+      "model_home_win_prob": "0.345",
+      "model_draw_prob": "0.2908",
+      "model_away_win_prob": "0.3642",
+      "market_home_win_prob": "",
+      "market_draw_prob": "",
+      "market_away_win_prob": "",
+      "final_home_win_prob": "0.345",
+      "final_draw_prob": "0.2908",
+      "final_away_win_prob": "0.3642",
+      "confidence": "0.3642",
+      "confidence_label": "low",
+      "uncertainty_band": "0.0258",
+      "upset_risk": "0.6358",
+      "model_market_disagreement": "",
+      "data_quality_score": "0.6",
+      "home_flag": "🇨🇻",
+      "away_flag": "🇸🇦",
+      "predicted_result_label": "Away Win",
+      "final_home_win_pct": 34.5,
+      "final_draw_pct": 29.1,
+      "final_away_win_pct": 36.4,
+      "model_home_win_pct": 34.5,
+      "model_draw_pct": 29.1,
+      "model_away_win_pct": 36.4,
+      "confidence_pct": 36.4,
+      "upset_risk_pct": 63.6,
+      "market_available": false,
+      "top_scorelines": [
+        {
+          "score": "1-1",
+          "prob": 13.5
+        },
+        {
+          "score": "1-0",
+          "prob": 13.5
+        },
+        {
+          "score": "0-1",
+          "prob": 13.0
+        },
+        {
+          "score": "0-0",
+          "prob": 12.9
+        },
+        {
+          "score": "2-1",
+          "prob": 7.0
+        },
+        {
+          "score": "2-0",
+          "prob": 7.0
+        },
+        {
+          "score": "1-2",
+          "prob": 6.8
+        },
+        {
+          "score": "0-2",
+          "prob": 6.5
+        },
+        {
+          "score": "2-2",
+          "prob": 3.5
+        },
+        {
+          "score": "3-1",
+          "prob": 2.4
+        }
+      ]
+    },
+    {
+      "match_id": "67",
+      "date": "2026-06-27",
+      "stage": "Group",
+      "group": "L",
+      "home_team": "Panama",
+      "away_team": "England",
+      "status": "scheduled",
+      "actual_home_score": "",
+      "actual_away_score": "",
+      "predicted_result": "away_win",
+      "model_version": "wc2026-sota-v2.0",
+      "generated_at": "2026-06-16T16:29:28.682000+00:00",
+      "predicted_home_goals": "1.04",
+      "predicted_away_goals": "1.96",
+      "predicted_exact_score": "1-1",
+      "top_10_scorelines_json": "[{\"score\": \"1-1\", \"prob\": 0.1016}, {\"score\": \"1-2\", \"prob\": 0.0995}, {\"score\": \"0-1\", \"prob\": 0.0972}, {\"score\": \"0-2\", \"prob\": 0.0952}, {\"score\": \"1-3\", \"prob\": 0.065}, {\"score\": \"0-3\", \"prob\": 0.0622}, {\"score\": \"2-1\", \"prob\": 0.0531}, {\"score\": \"2-2\", \"prob\": 0.052}, {\"score\": \"1-0\", \"prob\": 0.0518}, {\"score\": \"0-0\", \"prob\": 0.0496}]",
+      "model_home_win_prob": "0.118",
+      "model_draw_prob": "0.2304",
+      "model_away_win_prob": "0.6516",
+      "market_home_win_prob": "",
+      "market_draw_prob": "",
+      "market_away_win_prob": "",
+      "final_home_win_prob": "0.118",
+      "final_draw_prob": "0.2304",
+      "final_away_win_prob": "0.6516",
+      "confidence": "0.6516",
+      "confidence_label": "high",
+      "uncertainty_band": "0.0188",
+      "upset_risk": "0.3484",
+      "model_market_disagreement": "",
+      "data_quality_score": "0.6",
+      "home_flag": "🇵🇦",
+      "away_flag": "🏴󠁧󠁢󠁥󠁮󠁧󠁿",
+      "predicted_result_label": "Away Win",
+      "final_home_win_pct": 11.8,
+      "final_draw_pct": 23.0,
+      "final_away_win_pct": 65.2,
+      "model_home_win_pct": 11.8,
+      "model_draw_pct": 23.0,
+      "model_away_win_pct": 65.2,
+      "confidence_pct": 65.2,
+      "upset_risk_pct": 34.8,
+      "market_available": false,
+      "top_scorelines": [
+        {
+          "score": "1-1",
+          "prob": 10.2
+        },
+        {
+          "score": "1-2",
+          "prob": 10.0
+        },
+        {
+          "score": "0-1",
+          "prob": 9.7
+        },
+        {
+          "score": "0-2",
+          "prob": 9.5
+        },
+        {
+          "score": "1-3",
+          "prob": 6.5
+        },
+        {
+          "score": "0-3",
+          "prob": 6.2
+        },
+        {
+          "score": "2-1",
+          "prob": 5.3
+        },
+        {
+          "score": "2-2",
+          "prob": 5.2
+        },
+        {
+          "score": "1-0",
+          "prob": 5.2
+        },
+        {
+          "score": "0-0",
+          "prob": 5.0
+        }
+      ]
+    },
+    {
+      "match_id": "68",
+      "date": "2026-06-27",
+      "stage": "Group",
+      "group": "J",
+      "home_team": "Algeria",
+      "away_team": "Austria",
+      "status": "scheduled",
+      "actual_home_score": "",
+      "actual_away_score": "",
+      "predicted_result": "away_win",
+      "model_version": "wc2026-sota-v2.0",
+      "generated_at": "2026-06-16T16:29:28.682000+00:00",
+      "predicted_home_goals": "1.52",
+      "predicted_away_goals": "1.42",
+      "predicted_exact_score": "1-1",
+      "top_10_scorelines_json": "[{\"score\": \"1-1\", \"prob\": 0.1141}, {\"score\": \"2-1\", \"prob\": 0.0869}, {\"score\": \"1-2\", \"prob\": 0.0808}, {\"score\": \"1-0\", \"prob\": 0.0806}, {\"score\": \"0-1\", \"prob\": 0.0749}, {\"score\": \"2-2\", \"prob\": 0.0616}, {\"score\": \"2-0\", \"prob\": 0.0614}, {\"score\": \"0-2\", \"prob\": 0.053}, {\"score\": \"0-0\", \"prob\": 0.0529}, {\"score\": \"3-1\", \"prob\": 0.0441}]",
+      "model_home_win_prob": "0.3549",
+      "model_draw_prob": "0.2704",
+      "model_away_win_prob": "0.3746",
+      "market_home_win_prob": "",
+      "market_draw_prob": "",
+      "market_away_win_prob": "",
+      "final_home_win_prob": "0.3549",
+      "final_draw_prob": "0.2704",
+      "final_away_win_prob": "0.3746",
+      "confidence": "0.3746",
+      "confidence_label": "low",
+      "uncertainty_band": "0.0177",
+      "upset_risk": "0.6254",
+      "model_market_disagreement": "",
+      "data_quality_score": "0.6",
+      "home_flag": "🇩🇿",
+      "away_flag": "🇦🇹",
+      "predicted_result_label": "Away Win",
+      "final_home_win_pct": 35.5,
+      "final_draw_pct": 27.0,
+      "final_away_win_pct": 37.5,
+      "model_home_win_pct": 35.5,
+      "model_draw_pct": 27.0,
+      "model_away_win_pct": 37.5,
+      "confidence_pct": 37.5,
+      "upset_risk_pct": 62.5,
+      "market_available": false,
+      "top_scorelines": [
+        {
+          "score": "1-1",
+          "prob": 11.4
+        },
+        {
+          "score": "2-1",
+          "prob": 8.7
+        },
+        {
+          "score": "1-2",
+          "prob": 8.1
+        },
+        {
+          "score": "1-0",
+          "prob": 8.1
+        },
+        {
+          "score": "0-1",
+          "prob": 7.5
+        },
+        {
+          "score": "2-2",
+          "prob": 6.2
+        },
+        {
+          "score": "2-0",
+          "prob": 6.1
+        },
+        {
+          "score": "0-2",
+          "prob": 5.3
+        },
+        {
+          "score": "0-0",
+          "prob": 5.3
+        },
+        {
+          "score": "3-1",
+          "prob": 4.4
+        }
+      ]
+    },
+    {
+      "match_id": "69",
+      "date": "2026-06-27",
+      "stage": "Group",
+      "group": "J",
+      "home_team": "Jordan",
+      "away_team": "Argentina",
+      "status": "scheduled",
+      "actual_home_score": "",
+      "actual_away_score": "",
+      "predicted_result": "away_win",
+      "model_version": "wc2026-sota-v2.0",
+      "generated_at": "2026-06-16T16:29:28.682000+00:00",
+      "predicted_home_goals": "0.76",
+      "predicted_away_goals": "2.91",
+      "predicted_exact_score": "0-2",
+      "top_10_scorelines_json": "[{\"score\": \"0-2\", \"prob\": 0.1089}, {\"score\": \"0-3\", \"prob\": 0.1057}, {\"score\": \"1-2\", \"prob\": 0.0828}, {\"score\": \"1-3\", \"prob\": 0.0803}, {\"score\": \"0-4\", \"prob\": 0.0769}, {\"score\": \"0-1\", \"prob\": 0.0748}, {\"score\": \"1-4\", \"prob\": 0.0585}, {\"score\": \"1-1\", \"prob\": 0.0569}, {\"score\": \"0-5\", \"prob\": 0.0447}, {\"score\": \"1-5\", \"prob\": 0.034}]",
+      "model_home_win_prob": "0.0545",
+      "model_draw_prob": "0.1073",
+      "model_away_win_prob": "0.8381",
+      "market_home_win_prob": "",
+      "market_draw_prob": "",
+      "market_away_win_prob": "",
+      "final_home_win_prob": "0.0545",
+      "final_draw_prob": "0.1073",
+      "final_away_win_prob": "0.8381",
+      "confidence": "0.8381",
+      "confidence_label": "high",
+      "uncertainty_band": "0.0346",
+      "upset_risk": "0.1619",
+      "model_market_disagreement": "",
+      "data_quality_score": "0.6",
+      "home_flag": "🇯🇴",
+      "away_flag": "🇦🇷",
+      "predicted_result_label": "Away Win",
+      "final_home_win_pct": 5.5,
+      "final_draw_pct": 10.7,
+      "final_away_win_pct": 83.8,
+      "model_home_win_pct": 5.5,
+      "model_draw_pct": 10.7,
+      "model_away_win_pct": 83.8,
+      "confidence_pct": 83.8,
+      "upset_risk_pct": 16.2,
+      "market_available": false,
+      "top_scorelines": [
+        {
+          "score": "0-2",
+          "prob": 10.9
+        },
+        {
+          "score": "0-3",
+          "prob": 10.6
+        },
+        {
+          "score": "1-2",
+          "prob": 8.3
+        },
+        {
+          "score": "1-3",
+          "prob": 8.0
+        },
+        {
+          "score": "0-4",
+          "prob": 7.7
+        },
+        {
+          "score": "0-1",
+          "prob": 7.5
+        },
+        {
+          "score": "1-4",
+          "prob": 5.9
+        },
+        {
+          "score": "1-1",
+          "prob": 5.7
+        },
+        {
+          "score": "0-5",
+          "prob": 4.5
+        },
+        {
+          "score": "1-5",
+          "prob": 3.4
+        }
+      ]
+    },
+    {
+      "match_id": "70",
+      "date": "2026-06-27",
+      "stage": "Group",
+      "group": "K",
+      "home_team": "Colombia",
+      "away_team": "Portugal",
+      "status": "scheduled",
+      "actual_home_score": "",
+      "actual_away_score": "",
+      "predicted_result": "home_win",
+      "model_version": "wc2026-sota-v2.0",
+      "generated_at": "2026-06-16T16:29:28.682000+00:00",
+      "predicted_home_goals": "1.87",
+      "predicted_away_goals": "1.65",
+      "predicted_exact_score": "1-1",
+      "top_10_scorelines_json": "[{\"score\": \"1-1\", \"prob\": 0.0916}, {\"score\": \"2-1\", \"prob\": 0.0855}, {\"score\": \"1-2\", \"prob\": 0.0755}, {\"score\": \"2-2\", \"prob\": 0.0705}, {\"score\": \"1-0\", \"prob\": 0.0556}, {\"score\": \"3-1\", \"prob\": 0.0532}, {\"score\": \"2-0\", \"prob\": 0.0519}, {\"score\": \"0-1\", \"prob\": 0.0491}, {\"score\": \"3-2\", \"prob\": 0.0439}, {\"score\": \"1-3\", \"prob\": 0.0415}]",
+      "model_home_win_prob": "0.3941",
+      "model_draw_prob": "0.254",
+      "model_away_win_prob": "0.3519",
+      "market_home_win_prob": "",
+      "market_draw_prob": "",
+      "market_away_win_prob": "",
+      "final_home_win_prob": "0.3941",
+      "final_draw_prob": "0.254",
+      "final_away_win_prob": "0.3519",
+      "confidence": "0.3941",
+      "confidence_label": "low",
+      "uncertainty_band": "0.0308",
+      "upset_risk": "0.6059",
+      "model_market_disagreement": "",
+      "data_quality_score": "0.6",
+      "home_flag": "🇨🇴",
+      "away_flag": "🇵🇹",
+      "predicted_result_label": "Home Win",
+      "final_home_win_pct": 39.4,
+      "final_draw_pct": 25.4,
+      "final_away_win_pct": 35.2,
+      "model_home_win_pct": 39.4,
+      "model_draw_pct": 25.4,
+      "model_away_win_pct": 35.2,
+      "confidence_pct": 39.4,
+      "upset_risk_pct": 60.6,
+      "market_available": false,
+      "top_scorelines": [
+        {
+          "score": "1-1",
+          "prob": 9.2
+        },
+        {
+          "score": "2-1",
+          "prob": 8.6
+        },
+        {
+          "score": "1-2",
+          "prob": 7.5
+        },
+        {
+          "score": "2-2",
+          "prob": 7.0
+        },
+        {
+          "score": "1-0",
+          "prob": 5.6
+        },
+        {
+          "score": "3-1",
+          "prob": 5.3
+        },
+        {
+          "score": "2-0",
+          "prob": 5.2
+        },
+        {
+          "score": "0-1",
+          "prob": 4.9
+        },
+        {
+          "score": "3-2",
+          "prob": 4.4
+        },
+        {
+          "score": "1-3",
+          "prob": 4.2
+        }
+      ]
+    },
+    {
+      "match_id": "71",
+      "date": "2026-06-27",
+      "stage": "Group",
+      "group": "K",
+      "home_team": "DR Congo",
+      "away_team": "Uzbekistan",
+      "status": "scheduled",
+      "actual_home_score": "",
+      "actual_away_score": "",
+      "predicted_result": "away_win",
+      "model_version": "wc2026-sota-v2.0",
+      "generated_at": "2026-06-16T16:29:28.682000+00:00",
+      "predicted_home_goals": "0.96",
+      "predicted_away_goals": "1.17",
+      "predicted_exact_score": "0-1",
+      "top_10_scorelines_json": "[{\"score\": \"0-1\", \"prob\": 0.139}, {\"score\": \"1-1\", \"prob\": 0.1336}, {\"score\": \"0-0\", \"prob\": 0.1192}, {\"score\": \"1-0\", \"prob\": 0.1145}, {\"score\": \"0-2\", \"prob\": 0.0811}, {\"score\": \"1-2\", \"prob\": 0.0779}, {\"score\": \"2-1\", \"prob\": 0.0642}, {\"score\": \"2-0\", \"prob\": 0.055}, {\"score\": \"2-2\", \"prob\": 0.0374}, {\"score\": \"0-3\", \"prob\": 0.0315}]",
+      "model_home_win_prob": "0.2536",
+      "model_draw_prob": "0.3103",
+      "model_away_win_prob": "0.4362",
+      "market_home_win_prob": "",
+      "market_draw_prob": "",
+      "market_away_win_prob": "",
+      "final_home_win_prob": "0.2536",
+      "final_draw_prob": "0.3103",
+      "final_away_win_prob": "0.4362",
+      "confidence": "0.4362",
+      "confidence_label": "low",
+      "uncertainty_band": "0.0185",
+      "upset_risk": "0.5638",
+      "model_market_disagreement": "",
+      "data_quality_score": "0.6",
+      "home_flag": "🇨🇩",
+      "away_flag": "🇺🇿",
+      "predicted_result_label": "Away Win",
+      "final_home_win_pct": 25.4,
+      "final_draw_pct": 31.0,
+      "final_away_win_pct": 43.6,
+      "model_home_win_pct": 25.4,
+      "model_draw_pct": 31.0,
+      "model_away_win_pct": 43.6,
+      "confidence_pct": 43.6,
+      "upset_risk_pct": 56.4,
+      "market_available": false,
+      "top_scorelines": [
+        {
+          "score": "0-1",
+          "prob": 13.9
+        },
+        {
+          "score": "1-1",
+          "prob": 13.4
+        },
+        {
+          "score": "0-0",
+          "prob": 11.9
+        },
+        {
+          "score": "1-0",
+          "prob": 11.5
+        },
+        {
+          "score": "0-2",
+          "prob": 8.1
+        },
+        {
+          "score": "1-2",
+          "prob": 7.8
+        },
+        {
+          "score": "2-1",
+          "prob": 6.4
+        },
+        {
+          "score": "2-0",
+          "prob": 5.5
+        },
+        {
+          "score": "2-2",
+          "prob": 3.7
+        },
+        {
+          "score": "0-3",
+          "prob": 3.1
+        }
+      ]
+    },
+    {
+      "match_id": "72",
+      "date": "2026-06-27",
+      "stage": "Group",
+      "group": "L",
+      "home_team": "Croatia",
+      "away_team": "Ghana",
+      "status": "scheduled",
+      "actual_home_score": "",
+      "actual_away_score": "",
+      "predicted_result": "home_win",
+      "model_version": "wc2026-sota-v2.0",
+      "generated_at": "2026-06-16T16:29:28.682000+00:00",
+      "predicted_home_goals": "2.86",
+      "predicted_away_goals": "0.74",
+      "predicted_exact_score": "2-0",
+      "top_10_scorelines_json": "[{\"score\": \"2-0\", \"prob\": 0.1128}, {\"score\": \"3-0\", \"prob\": 0.1074}, {\"score\": \"2-1\", \"prob\": 0.0836}, {\"score\": \"3-1\", \"prob\": 0.0796}, {\"score\": \"1-0\", \"prob\": 0.079}, {\"score\": \"4-0\", \"prob\": 0.0767}, {\"score\": \"1-1\", \"prob\": 0.0585}, {\"score\": \"4-1\", \"prob\": 0.0568}, {\"score\": \"5-0\", \"prob\": 0.0438}, {\"score\": \"5-1\", \"prob\": 0.0324}]",
+      "model_home_win_prob": "0.8459",
+      "model_draw_prob": "0.1147",
+      "model_away_win_prob": "0.0394",
+      "market_home_win_prob": "",
+      "market_draw_prob": "",
+      "market_away_win_prob": "",
+      "final_home_win_prob": "0.8459",
+      "final_draw_prob": "0.1147",
+      "final_away_win_prob": "0.0394",
+      "confidence": "0.8459",
+      "confidence_label": "high",
+      "uncertainty_band": "0.0543",
+      "upset_risk": "0.1541",
+      "model_market_disagreement": "",
+      "data_quality_score": "0.6",
+      "home_flag": "🇭🇷",
+      "away_flag": "🇬🇭",
+      "predicted_result_label": "Home Win",
+      "final_home_win_pct": 84.6,
+      "final_draw_pct": 11.5,
+      "final_away_win_pct": 3.9,
+      "model_home_win_pct": 84.6,
+      "model_draw_pct": 11.5,
+      "model_away_win_pct": 3.9,
+      "confidence_pct": 84.6,
+      "upset_risk_pct": 15.4,
+      "market_available": false,
+      "top_scorelines": [
+        {
+          "score": "2-0",
+          "prob": 11.3
+        },
+        {
+          "score": "3-0",
+          "prob": 10.7
+        },
+        {
+          "score": "2-1",
+          "prob": 8.4
+        },
+        {
+          "score": "3-1",
+          "prob": 8.0
+        },
+        {
+          "score": "1-0",
+          "prob": 7.9
+        },
+        {
+          "score": "4-0",
+          "prob": 7.7
+        },
+        {
+          "score": "1-1",
+          "prob": 5.9
+        },
+        {
+          "score": "4-1",
+          "prob": 5.7
+        },
+        {
+          "score": "5-0",
+          "prob": 4.4
+        },
+        {
+          "score": "5-1",
+          "prob": 3.2
+        }
+      ]
+    }
+  ]
+};
+  loadGroupOptions(state.data.meta.groups);
+  setKpis(state.data.meta);
+  setFeatured(state.data.matches);
+  renderBarChart("confidenceChart", state.data.matches, "confidence_pct", "confidence");
+  renderBarChart("upsetChart", state.data.matches, "upset_risk_pct", "upset");
+  state.filtered = state.data.matches;
+  renderMatches();
+  bindFilters();
+}
+
+init().catch(err => {
+  document.body.innerHTML = `<pre style="padding:24px;color:white;background:#07111f">Could not load prediction data. ${err}</pre>`;
+});
+
+</script>
+</body>
+</html>
